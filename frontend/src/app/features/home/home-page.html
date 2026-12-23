@@ -1,0 +1,167 @@
+<div class="home-page">
+  <!-- Editorial Hero -->
+  <section class="hero-section container" aria-labelledby="hero-heading">
+    @if (loading()) {
+      <div class="hero-skeleton">
+        <div class="skeleton-block skeleton-eyebrow"></div>
+        <div class="skeleton-block skeleton-title"></div>
+        <div class="skeleton-block skeleton-copy"></div>
+      </div>
+    } @else {
+      <div class="hero-content">
+        <span class="eyebrow">Homebase Portfolio · {{ profile()?.name ?? 'Developer' }}</span>
+        <h1 id="hero-heading" class="display-title hero-title">
+          {{
+            profile()?.headline ??
+              'Full-stack builder crafting practical software — one focused project at a time.'
+          }}
+        </h1>
+        <p class="hero-summary">
+          {{
+            profile()?.hero_summary ??
+              'A central homebase linking my active web applications and ongoing full-stack engineering experiments.'
+          }}
+        </p>
+
+        <div class="hero-actions">
+          <a id="hero-explore-projects-btn" href="#projects" class="btn btn-primary">
+            Explore Projects
+          </a>
+          <a id="hero-about-btn" routerLink="/about" class="btn btn-secondary">
+            About Me &amp; Focus
+          </a>
+        </div>
+
+        @if (profile(); as p) {
+          <dl class="hero-facts" aria-label="Quick overview">
+            <div class="fact-item">
+              <dt>Active Projects</dt>
+              <dd>{{ projects().length }} Linked in Catalog</dd>
+            </div>
+            <div class="fact-item">
+              <dt>Current Stack</dt>
+              <dd>Angular 22 · FastAPI · Firebase</dd>
+            </div>
+            <div class="fact-item">
+              <dt>Status</dt>
+              <dd>{{ p.availability }}</dd>
+            </div>
+          </dl>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Projects Hub -->
+  <section id="projects" class="projects-section container" aria-labelledby="projects-heading">
+    <div class="section-header">
+      <div class="section-title-group">
+        <span class="eyebrow">Projects Hub</span>
+        <h2 id="projects-heading" class="section-heading">Current Builds &amp; Live Tools</h2>
+        <p class="section-lead">
+          Every project below is served dynamically from the FastAPI catalog so future builds drop
+          straight into this grid.
+        </p>
+      </div>
+
+      @if (!loading() && !errorMessage()) {
+        <div class="filter-bar" role="group" aria-label="Filter projects by status">
+          <button
+            id="filter-all-btn"
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="selectedStatus() === 'all'"
+            (click)="selectStatus('all')"
+          >
+            All ({{ projects().length }})
+          </button>
+          @for (status of availableStatuses(); track status) {
+            <button
+              [id]="'filter-' + status + '-btn'"
+              type="button"
+              class="filter-chip"
+              [class.is-selected]="selectedStatus() === status"
+              (click)="selectStatus(status)"
+            >
+              {{ statusLabels[status] }}
+            </button>
+          }
+          <span class="filter-count" aria-live="polite">{{ projectCountLabel() }}</span>
+        </div>
+      }
+    </div>
+
+    @if (errorMessage(); as error) {
+      <div class="error-banner" role="alert">
+        <div>
+          <p class="error-title">Backend connection unavailable</p>
+          <p class="error-copy">{{ error }}</p>
+        </div>
+        <button id="retry-load-btn" type="button" class="btn btn-secondary" (click)="loadPortfolioData()">
+          Retry
+        </button>
+      </div>
+    } @else if (loading()) {
+      <div class="projects-grid">
+        <div class="skeleton-block skeleton-card"></div>
+        <div class="skeleton-block skeleton-card"></div>
+      </div>
+    } @else if (filteredProjects().length === 0) {
+      <div class="empty-state">
+        <p>No projects match the selected status filter yet.</p>
+        <button type="button" class="btn btn-secondary" (click)="selectStatus('all')">
+          Show all projects
+        </button>
+      </div>
+    } @else {
+      <div class="projects-grid">
+        @for (project of filteredProjects(); track project.slug) {
+          <app-project-card [project]="project" />
+        }
+      </div>
+    }
+
+    <!-- Future-ready Homebase note -->
+    <aside class="roadmap-strip" aria-label="Expanding portfolio catalog">
+      <div class="roadmap-text">
+        <span class="eyebrow">Built to Expand</span>
+        <h3 class="roadmap-title">Ready for every project that comes next</h3>
+        <p class="roadmap-copy">
+          Job Application Tracker and Gig Tracker are just the start. Adding future projects is as
+          simple as appending a JSON entry in <code>backend/data/projects.json</code>—or swapping in
+          Cloud Firestore in Phase 2 without changing a single Angular template.
+        </p>
+      </div>
+      <a routerLink="/about" class="btn btn-secondary roadmap-link">Read the Architecture Story →</a>
+    </aside>
+  </section>
+
+  <!-- About Me Preview Strip -->
+  @if (profile(); as p) {
+    <section class="about-preview container" aria-labelledby="about-preview-heading">
+      <div class="about-preview-card">
+        <div class="about-preview-copy">
+          <span class="eyebrow">About Me</span>
+          <h2 id="about-preview-heading" class="section-heading">
+            Learning full-stack engineering in the open
+          </h2>
+          @if (p.about_paragraphs.length > 0) {
+            <p class="preview-paragraph">{{ p.about_paragraphs[0] }}</p>
+          }
+          <a id="home-read-about-link" routerLink="/about" class="btn btn-primary">
+            Full About Me &amp; Skills
+          </a>
+        </div>
+
+        <div class="focus-preview-list">
+          @for (item of p.learning_focus; track item.topic) {
+            <div class="focus-preview-item">
+              <h3>{{ item.topic }}</h3>
+              <p>{{ item.description }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  }
+</div>

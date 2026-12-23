@@ -1,0 +1,88 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" routerLink="/" aria-label="Homebase Portfolio home">
+      <span class="brand-mark" aria-hidden="true">HB</span>
+      <span class="brand-text">
+        <span class="brand-name">Homebase</span>
+        <span class="brand-sub">Portfolio &amp; Lab</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a
+        id="nav-home-link"
+        routerLink="/"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+      >
+        Home
+      </a>
+      <a
+        id="nav-projects-link"
+        routerLink="/"
+        fragment="projects"
+        class="nav-link"
+      >
+        Projects
+      </a>
+      <a
+        id="nav-about-link"
+        routerLink="/about"
+        routerLinkActive="is-active"
+        class="nav-link"
+      >
+        About Me
+      </a>
+
+      <button
+        id="theme-toggle-btn"
+        type="button"
+        class="theme-toggle"
+        (click)="themeService.toggle()"
+        [attr.aria-label]="
+          themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'
+        "
+        [attr.aria-pressed]="themeService.isDark()"
+      >
+        @if (themeService.isDark()) {
+          <svg
+            class="theme-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <span class="theme-label">Light</span>
+        } @else {
+          <svg
+            class="theme-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span class="theme-label">Dark</span>
+        }
+      </button>
+    </nav>
+  </div>
+</header>

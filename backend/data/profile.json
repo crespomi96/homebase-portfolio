@@ -1,0 +1,62 @@
+{
+  "name": "Alex Rivera",
+  "monogram": "AR",
+  "headline": "Full-stack builder crafting practical software — one focused project at a time.",
+  "location": "United States",
+  "availability": "Building & open to new software engineering opportunities",
+  "hero_summary": "Welcome to my homebase on the web. This portfolio connects the tools I'm actively building—starting with my Job Application Tracker and Gig Tracker—while serving as a living lab for Angular, modern frontend architecture, and Python backend engineering.",
+  "about_paragraphs": [
+    "I build web applications that solve real, everyday workflow problems—replacing messy spreadsheets and scattered notes with focused, reliable software. Coming from hands-on experience shipping Firebase-backed apps, I'm now expanding deeper into structured full-stack engineering.",
+    "This homebase portfolio is intentionally built as a polyglot monorepo pairing Angular on the frontend with a layered Python FastAPI service on the backend. Instead of hardcoding pages, my projects and profile live behind clean REST contracts so every new project I build plugs straight into the catalog.",
+    "Right now I'm focused on mastering modern Angular patterns (Standalone Components, Signals, typed HTTP services, and tokenized CSS design systems) alongside backend fundamentals like dependency injection, schema validation, repository abstractions, and automated testing."
+  ],
+  "learning_focus": [
+    {
+      "topic": "Angular & Frontend Methodologies",
+      "description": "Feature-sliced architecture, Signals-based reactive state, accessible semantic HTML, and maintainable Vanilla CSS design systems."
+    },
+    {
+      "topic": "Python & Backend Methodologies",
+      "description": "Layered FastAPI services, Pydantic v2 contracts, swappable repository interfaces, versioned REST APIs, and pytest integration testing."
+    },
+    {
+      "topic": "Cloud & Deployment Readiness",
+      "description": "Building on my Firebase background toward container-ready cloud deployments on Google Cloud Run, Firestore, and environment-driven configuration."
+    }
+  ],
+  "skill_groups": [
+    {
+      "title": "Frontend Engineering",
+      "items": ["Angular 22", "TypeScript", "Signals & RxJS", "Semantic HTML5", "CSS Custom Properties", "Responsive Design"]
+    },
+    {
+      "title": "Backend & APIs",
+      "items": ["Python 3.12", "FastAPI", "Pydantic v2", "REST API Design", "Layered Architecture", "Pytest"]
+    },
+    {
+      "title": "Cloud & Data",
+      "items": ["Firebase Hosting", "Cloud Firestore", "Firebase Auth", "Google Cloud Run (Next)", "JSON & Relational Modeling"]
+    },
+    {
+      "title": "Engineering Practices",
+      "items": ["Git & Monorepo Workflows", "Strict Typing", "Component Isolation", "Automated Unit & API Tests", "OpenAPI Documentation"]
+    }
+  ],
+  "social_links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/your-username",
+      "handle": "@your-username"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://linkedin.com/in/your-profile",
+      "handle": "in/your-profile"
+    },
+    {
+      "label": "Email",
+      "url": "mailto:hello@example.com",
+      "handle": "hello@example.com"
+    }
+  ]
+}

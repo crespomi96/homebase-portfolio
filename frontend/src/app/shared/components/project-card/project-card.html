@@ -1,0 +1,55 @@
+<article class="project-card" [attr.data-project-slug]="project().slug">
+  @if (project().thumbnail_url) {
+    <div class="card-media">
+      <img
+        [src]="project().thumbnail_url!"
+        [alt]="project().name + ' editorial illustration'"
+        class="card-image"
+        loading="lazy"
+      />
+    </div>
+  }
+
+  <div class="card-body">
+    <div class="card-meta">
+      <span class="card-category">{{ project().category }}</span>
+      <span class="status-badge" [attr.data-status]="project().status">
+        {{ statusLabel() }}
+      </span>
+    </div>
+
+    <h3 class="card-title">{{ project().name }}</h3>
+    <p class="card-tagline">{{ project().tagline }}</p>
+    <p class="card-description">{{ project().description }}</p>
+
+    @if (project().highlights.length > 0) {
+      <ul class="card-highlights">
+        @for (item of project().highlights; track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    }
+
+    <div class="card-stack" aria-label="Technology stack">
+      @for (tech of project().tech_stack; track tech) {
+        <span class="tech-pill">{{ tech }}</span>
+      }
+    </div>
+
+    @if (project().links.length > 0) {
+      <div class="card-actions">
+        @for (link of project().links; track link.url) {
+          <a
+            [href]="link.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            [class]="link.kind === 'live' ? 'btn btn-primary card-btn' : 'btn btn-secondary card-btn'"
+          >
+            <span>{{ link.label }}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        }
+      </div>
+    }
+  </div>
+</article>

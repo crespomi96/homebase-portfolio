@@ -1,0 +1,111 @@
+<div class="about-page container">
+  @if (errorMessage(); as error) {
+    <section class="about-error" role="alert">
+      <h1 class="display-title about-title">About Me</h1>
+      <p>{{ error }}</p>
+      <button type="button" class="btn btn-secondary" (click)="loadProfile()">Retry</button>
+    </section>
+  } @else if (loading()) {
+    <section class="about-skeleton">
+      <div class="skeleton-block sk-eyebrow"></div>
+      <div class="skeleton-block sk-title"></div>
+      <div class="skeleton-block sk-body"></div>
+    </section>
+  } @else if (profile(); as p) {
+    <!-- Editorial Intro -->
+    <section class="about-hero" aria-labelledby="about-heading">
+      <div class="about-intro-main">
+        <span class="eyebrow">About Me</span>
+        <h1 id="about-heading" class="display-title about-title">
+          Hi, I'm {{ p.name }}.
+        </h1>
+        <p class="about-lead">{{ p.headline }}</p>
+
+        <div class="story-paragraphs">
+          @for (paragraph of p.about_paragraphs; track paragraph) {
+            <p>{{ paragraph }}</p>
+          }
+        </div>
+      </div>
+
+      <aside class="facts-card" aria-label="Snapshot">
+        <div class="monogram-badge" aria-hidden="true">{{ p.monogram }}</div>
+        <dl class="facts-list">
+          <div>
+            <dt>Based In</dt>
+            <dd>{{ p.location }}</dd>
+          </div>
+          <div>
+            <dt>Current Status</dt>
+            <dd>{{ p.availability }}</dd>
+          </div>
+          <div>
+            <dt>Portfolio Architecture</dt>
+            <dd>Angular 22 SPA + Python FastAPI REST API</dd>
+          </div>
+          <div>
+            <dt>Prior Experience</dt>
+            <dd>Firebase Apps, Firestore &amp; Web Tooling</dd>
+          </div>
+        </dl>
+        <a routerLink="/" fragment="projects" class="btn btn-primary facts-cta">
+          View Current Projects
+        </a>
+      </aside>
+    </section>
+
+    <!-- Current Learning Focus -->
+    <section class="about-section" aria-labelledby="focus-heading">
+      <span class="eyebrow">Engineering Growth</span>
+      <h2 id="focus-heading" class="section-heading">Current Learning Focus</h2>
+      <div class="focus-grid">
+        @for (item of p.learning_focus; track item.topic; let idx = $index) {
+          <article class="focus-card">
+            <span class="focus-index">0{{ idx + 1 }}</span>
+            <h3>{{ item.topic }}</h3>
+            <p>{{ item.description }}</p>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- Skills & Toolkit -->
+    <section class="about-section" aria-labelledby="skills-heading">
+      <span class="eyebrow">Toolkit &amp; Methodologies</span>
+      <h2 id="skills-heading" class="section-heading">Technologies I Work With</h2>
+      <div class="skills-grid">
+        @for (group of p.skill_groups; track group.title) {
+          <div class="skill-group-card">
+            <h3>{{ group.title }}</h3>
+            <div class="skill-pills">
+              @for (skill of group.items; track skill) {
+                <span class="tech-pill">{{ skill }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Connect -->
+    <section class="about-section connect-section" aria-labelledby="connect-heading">
+      <div class="connect-header">
+        <span class="eyebrow">Get In Touch</span>
+        <h2 id="connect-heading" class="section-heading">Connect &amp; Follow Along</h2>
+      </div>
+      <div class="social-grid">
+        @for (link of p.social_links; track link.label) {
+          <a
+            [href]="link.url"
+            [target]="link.url.startsWith('mailto:') ? '_self' : '_blank'"
+            rel="noopener noreferrer"
+            class="social-card"
+          >
+            <span class="social-label">{{ link.label }}</span>
+            <span class="social-handle">{{ link.handle }} ↗</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+</div>
