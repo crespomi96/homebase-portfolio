@@ -53,7 +53,12 @@ export class RoadmapEditorDrawer implements OnChanges {
   protected readonly confirmDelete = signal(false);
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['open'] || changes['item'] || changes['defaultProjectSlug'] || changes['defaultStage']) {
+    if (
+      changes['open'] ||
+      changes['item'] ||
+      changes['defaultProjectSlug'] ||
+      changes['defaultStage']
+    ) {
       if (this.open()) {
         this.hydrateForm();
       }

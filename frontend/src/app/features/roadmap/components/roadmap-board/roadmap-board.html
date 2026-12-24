@@ -185,18 +185,10 @@
                   }
                 </select>
                 <div class="quick-add-buttons">
-                  <button
-                    type="button"
-                    class="quick-cancel-btn"
-                    (click)="cancelQuickAdd()"
-                  >
+                  <button type="button" class="quick-cancel-btn" (click)="cancelQuickAdd()">
                     Cancel
                   </button>
-                  <button
-                    type="submit"
-                    class="quick-save-btn"
-                    [disabled]="!quickAddTitle().trim()"
-                  >
+                  <button type="submit" class="quick-save-btn" [disabled]="!quickAddTitle().trim()">
                     Add
                   </button>
                 </div>
@@ -225,7 +217,9 @@
     <div
       class="drag-floating-preview"
       [style.width.px]="drag.width"
-      [style.transform]="'translate3d(' + drag.currentX + 'px, ' + drag.currentY + 'px, 0) rotate(1deg) scale(1.025)'"
+      [style.transform]="
+        'translate3d(' + drag.currentX + 'px, ' + drag.currentY + 'px, 0) rotate(1deg) scale(1.025)'
+      "
       aria-hidden="true"
     >
       <div class="card-top-row">

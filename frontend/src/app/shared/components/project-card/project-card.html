@@ -43,7 +43,9 @@
             [href]="link.url"
             target="_blank"
             rel="noopener noreferrer"
-            [class]="link.kind === 'live' ? 'btn btn-primary card-btn' : 'btn btn-secondary card-btn'"
+            [class]="
+              link.kind === 'live' ? 'btn btn-primary card-btn' : 'btn btn-secondary card-btn'
+            "
           >
             <span>{{ link.label }}</span>
             <span aria-hidden="true">↗</span>

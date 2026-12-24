@@ -8,20 +8,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {
-  RoadmapItem,
-  RoadmapItemCreate,
-  RoadmapStage,
-} from '../../core/models/roadmap.models';
+import { RoadmapItem, RoadmapItemCreate, RoadmapStage } from '../../core/models/roadmap.models';
 import { BoardMoveEvent, RoadmapBoard } from './components/roadmap-board/roadmap-board';
 import {
   DrawerSaveEvent,
   RoadmapEditorDrawer,
 } from './components/roadmap-editor-drawer/roadmap-editor-drawer';
-import {
-  LedgerStageChangeEvent,
-  RoadmapLedger,
-} from './components/roadmap-ledger/roadmap-ledger';
+import { LedgerStageChangeEvent, RoadmapLedger } from './components/roadmap-ledger/roadmap-ledger';
 import { RoadmapStore } from './roadmap.store';
 
 @Component({
@@ -82,8 +75,7 @@ export class RoadmapPage implements OnInit {
 
   protected openCreateDrawer(projectSlug?: string, stage: RoadmapStage = 'planned'): void {
     const activeProject =
-      projectSlug ??
-      (this.store.selectedProject() !== 'all' ? this.store.selectedProject() : null);
+      projectSlug ?? (this.store.selectedProject() !== 'all' ? this.store.selectedProject() : null);
     this.editingItem.set(null);
     this.drawerDefaultProject.set(activeProject);
     this.drawerDefaultStage.set(stage);
@@ -114,9 +106,7 @@ export class RoadmapPage implements OnInit {
   }
 
   protected onLedgerStageChange(event: LedgerStageChangeEvent): void {
-    const destCount = this.store
-      .items()
-      .filter((item) => item.stage === event.nextStage).length;
+    const destCount = this.store.items().filter((item) => item.stage === event.nextStage).length;
     this.store.moveItem(event.item.id, event.nextStage, destCount);
   }
 

@@ -30,9 +30,7 @@
             <a id="hero-explore-projects-btn" href="#projects" class="btn btn-primary">
               Explore Projects ↓
             </a>
-            <a id="hero-about-btn" routerLink="/about" class="btn btn-secondary">
-              About Me
-            </a>
+            <a id="hero-about-btn" routerLink="/about" class="btn btn-secondary"> About Me </a>
           </div>
 
           @if (profile(); as p) {
@@ -101,7 +99,12 @@
           <p class="error-title">Backend connection unavailable</p>
           <p class="error-copy">{{ error }}</p>
         </div>
-        <button id="retry-load-btn" type="button" class="btn btn-secondary" (click)="loadPortfolioData()">
+        <button
+          id="retry-load-btn"
+          type="button"
+          class="btn btn-secondary"
+          (click)="loadPortfolioData()"
+        >
           Retry
         </button>
       </div>
@@ -142,7 +145,10 @@
 
   <!-- About Me Preview Strip -->
   @if (profile(); as p) {
-    <section class="about-preview container reveal-on-scroll" aria-labelledby="about-preview-heading">
+    <section
+      class="about-preview container reveal-on-scroll"
+      aria-labelledby="about-preview-heading"
+    >
       <div class="about-preview-card">
         <div class="about-preview-copy">
           <span class="eyebrow">About Me</span>
