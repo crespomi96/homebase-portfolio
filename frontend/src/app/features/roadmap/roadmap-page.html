@@ -157,7 +157,12 @@
     }
 
     @if (store.notice(); as n) {
-      <div class="flow-notice" [class.is-error]="n.tone === 'error'" role="status" aria-live="polite">
+      <div
+        class="flow-notice"
+        [class.is-error]="n.tone === 'error'"
+        role="status"
+        aria-live="polite"
+      >
         <span>{{ n.message }}</span>
         <button
           type="button"

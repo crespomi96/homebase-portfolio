@@ -98,9 +98,7 @@ export class RoadmapStore {
     const allProjects = this.projects();
 
     const visibleProjects =
-      selected === 'all'
-        ? allProjects
-        : allProjects.filter((project) => project.slug === selected);
+      selected === 'all' ? allProjects : allProjects.filter((project) => project.slug === selected);
 
     return visibleProjects
       .map((project) => {
@@ -228,12 +226,18 @@ export class RoadmapStore {
         this.items.set(nextItems);
         this.projects.set(this.recomputeProjectSummaries(this.projects(), nextItems));
         this.syncing.set(false);
-        this.showNotice(`Added "${created.title}" to ${ROADMAP_STAGE_META[created.stage].label}.`, 'info');
+        this.showNotice(
+          `Added "${created.title}" to ${ROADMAP_STAGE_META[created.stage].label}.`,
+          'info',
+        );
         onDone?.();
       },
       error: () => {
         this.syncing.set(false);
-        this.showNotice('Unable to create milestone. Check that the API server is running.', 'error');
+        this.showNotice(
+          'Unable to create milestone. Check that the API server is running.',
+          'error',
+        );
       },
     });
   }

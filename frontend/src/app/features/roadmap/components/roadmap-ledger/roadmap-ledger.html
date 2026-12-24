@@ -5,7 +5,10 @@
     </div>
   } @else {
     @for (group of groups(); track group.project.slug) {
-      <section class="project-ledger-section" [attr.aria-labelledby]="'ledger-' + group.project.slug">
+      <section
+        class="project-ledger-section"
+        [attr.aria-labelledby]="'ledger-' + group.project.slug"
+      >
         <header class="project-ledger-header">
           <div class="project-heading-group">
             <span class="eyebrow">{{ group.project.category }}</span>
@@ -29,10 +32,7 @@
               aria-valuemax="100"
               [attr.aria-label]="group.project.name + ' milestone completion'"
             >
-              <div
-                class="progress-fill"
-                [style.width.%]="group.project.progress_percent"
-              ></div>
+              <div class="progress-fill" [style.width.%]="group.project.progress_percent"></div>
             </div>
           </div>
         </header>

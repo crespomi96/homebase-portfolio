@@ -25,10 +25,10 @@
   --border-strong: #d4b9a3;
 
   /* Role-separated Orange Tokens (WCAG AA+ compliant) */
-  --accent-primary: #c23e0a;     /* >= 5.6:1 AA+ with white text */
+  --accent-primary: #c23e0a; /* >= 5.6:1 AA+ with white text */
   --accent-hover: #a03006;
-  --accent-bright: #f25c19;      /* Vibrant sunset accent for bars & borders */
-  --accent-amber: #d97706;       /* Warm amber secondary */
+  --accent-bright: #f25c19; /* Vibrant sunset accent for bars & borders */
+  --accent-amber: #d97706; /* Warm amber secondary */
   --accent-soft: rgba(242, 92, 25, 0.11);
   --accent-ink: #ffffff;
   --accent-on-ink: #ff6b2b;
@@ -47,7 +47,12 @@
   /* Subtle Sunset Ambient Glow (Pure CSS, zero video-game scenery) */
   --sunset-stripe: linear-gradient(90deg, #c23e0a 0%, #f25c19 52%, #f59e0b 100%);
   --hero-ambient:
-    radial-gradient(65% 85% at 88% 12%, rgba(242, 92, 25, 0.13) 0%, rgba(245, 158, 11, 0.06) 42%, transparent 74%),
+    radial-gradient(
+      65% 85% at 88% 12%,
+      rgba(242, 92, 25, 0.13) 0%,
+      rgba(245, 158, 11, 0.06) 42%,
+      transparent 74%
+    ),
     radial-gradient(45% 65% at 15% 85%, rgba(15, 118, 110, 0.05) 0%, transparent 70%);
 
   /* Elevation */
@@ -113,7 +118,12 @@
   /* Refined studio ambient glow — warm sunset aura, zero game scenery */
   --sunset-stripe: linear-gradient(90deg, #ff512f 0%, #ff6b2b 48%, #ffb84d 100%);
   --hero-ambient:
-    radial-gradient(62% 85% at 88% 10%, rgba(255, 107, 43, 0.18) 0%, rgba(255, 184, 77, 0.07) 42%, transparent 72%),
+    radial-gradient(
+      62% 85% at 88% 10%,
+      rgba(255, 107, 43, 0.18) 0%,
+      rgba(255, 184, 77, 0.07) 42%,
+      transparent 72%
+    ),
     radial-gradient(45% 65% at 12% 90%, rgba(45, 212, 191, 0.06) 0%, transparent 68%);
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.36);

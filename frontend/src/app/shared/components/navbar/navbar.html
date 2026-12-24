@@ -18,28 +18,11 @@
       >
         Home
       </a>
-      <a
-        id="nav-projects-link"
-        routerLink="/"
-        fragment="projects"
-        class="nav-link"
-      >
-        Projects
-      </a>
-      <a
-        id="nav-roadmap-link"
-        routerLink="/roadmap"
-        routerLinkActive="is-active"
-        class="nav-link"
-      >
+      <a id="nav-projects-link" routerLink="/" fragment="projects" class="nav-link"> Projects </a>
+      <a id="nav-roadmap-link" routerLink="/roadmap" routerLinkActive="is-active" class="nav-link">
         Roadmap
       </a>
-      <a
-        id="nav-about-link"
-        routerLink="/about"
-        routerLinkActive="is-active"
-        class="nav-link"
-      >
+      <a id="nav-about-link" routerLink="/about" routerLinkActive="is-active" class="nav-link">
         About Me
       </a>
 
@@ -48,9 +31,7 @@
         type="button"
         class="theme-toggle"
         (click)="themeService.toggle()"
-        [attr.aria-label]="
-          themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'
-        "
+        [attr.aria-label]="themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
         [attr.aria-pressed]="themeService.isDark()"
       >
         @if (themeService.isDark()) {

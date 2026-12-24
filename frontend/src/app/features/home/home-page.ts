@@ -1,12 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import {
-  Profile,
-  Project,
-  ProjectStatus,
-  STATUS_LABELS,
-} from '../../core/models/portfolio.models';
+import { Profile, Project, ProjectStatus, STATUS_LABELS } from '../../core/models/portfolio.models';
 import { PortfolioApiService } from '../../core/services/portfolio-api.service';
 import { ProjectCard } from '../../shared/components/project-card/project-card';
 

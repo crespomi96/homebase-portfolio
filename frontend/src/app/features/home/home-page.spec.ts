@@ -13,9 +13,7 @@ const MOCK_PROFILE: Profile = {
   availability: 'Open to opportunities',
   hero_summary: 'Welcome to my homebase portfolio.',
   about_paragraphs: ['Building practical apps with Angular and FastAPI.'],
-  learning_focus: [
-    { topic: 'Angular', description: 'Signals and standalone architecture.' },
-  ],
+  learning_focus: [{ topic: 'Angular', description: 'Signals and standalone architecture.' }],
   skill_groups: [{ title: 'Frontend', items: ['Angular 22', 'TypeScript'] }],
   social_links: [{ label: 'GitHub', url: 'https://github.com/example', handle: '@example' }],
 };
@@ -64,10 +62,7 @@ describe('HomePage', () => {
 
     await TestBed.configureTestingModule({
       imports: [HomePage],
-      providers: [
-        provideRouter([]),
-        { provide: PortfolioApiService, useValue: apiStub },
-      ],
+      providers: [provideRouter([]), { provide: PortfolioApiService, useValue: apiStub }],
     }).compileComponents();
   });
 

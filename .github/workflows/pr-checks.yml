@@ -1,0 +1,30 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  merge-conflict-check:
+    name: Merge Conflict Dry-Run
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch origin/main and check for merge conflicts
+        run: |
+          git fetch origin main
+          if output=$(git merge-tree --write-tree origin/main HEAD 2>&1); then
+            echo "No merge conflicts detected with origin/main."
+          else
+            echo "::error::Merge conflicts detected with origin/main!"
+            echo "$output"
+            exit 1
+          fi

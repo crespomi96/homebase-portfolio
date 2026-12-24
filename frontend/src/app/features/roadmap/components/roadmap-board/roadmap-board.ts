@@ -1,12 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  OnDestroy,
-  input,
-  output,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, OnDestroy, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   ROADMAP_PRIORITY_LABELS,
@@ -154,11 +146,7 @@ export class RoadmapBoard implements OnDestroy {
     this.itemSelected.emit(item);
   }
 
-  protected onCardPointerDown(
-    event: PointerEvent,
-    item: RoadmapItem,
-    fromGrip: boolean,
-  ): void {
+  protected onCardPointerDown(event: PointerEvent, item: RoadmapItem, fromGrip: boolean): void {
     if (!this.studioMode()) {
       return;
     }
@@ -315,11 +303,7 @@ export class RoadmapBoard implements OnDestroy {
     this.dropTarget.set(null);
 
     if (target) {
-      const serverPosition = this.resolveUnfilteredPosition(
-        draggedId,
-        target.stage,
-        target.index,
-      );
+      const serverPosition = this.resolveUnfilteredPosition(draggedId, target.stage, target.index);
 
       this.itemMoved.emit({
         itemId: draggedId,
@@ -372,9 +356,7 @@ export class RoadmapBoard implements OnDestroy {
     }
 
     const stage = matchedColumn.dataset['dropStage'] as RoadmapStage;
-    const siblingCards = Array.from(
-      matchedColumn.querySelectorAll<HTMLElement>('[data-card-id]'),
-    );
+    const siblingCards = Array.from(matchedColumn.querySelectorAll<HTMLElement>('[data-card-id]'));
 
     let nextIndex = siblingCards.length;
     for (let i = 0; i < siblingCards.length; i++) {

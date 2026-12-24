@@ -126,7 +126,9 @@
   border-radius: var(--radius-md);
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  transition: border-color var(--transition-fast), transform var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .focus-card:hover,
@@ -186,7 +188,9 @@
   border-radius: var(--radius-md);
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .social-card:hover {
@@ -209,10 +213,22 @@
   color: var(--text-primary);
 }
 
-.about-skeleton { display: grid; gap: 1rem; max-width: 44rem; }
-.sk-eyebrow { height: 1rem; width: 8rem; }
-.sk-title { height: 3.5rem; width: 60%; }
-.sk-body { height: 12rem; }
+.about-skeleton {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+}
+.sk-eyebrow {
+  height: 1rem;
+  width: 8rem;
+}
+.sk-title {
+  height: 3.5rem;
+  width: 60%;
+}
+.sk-body {
+  height: 12rem;
+}
 
 @media (max-width: 860px) {
   .about-hero,
