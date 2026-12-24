@@ -1,8 +1,17 @@
 .site-footer {
+  position: relative;
   margin-top: 5.5rem;
-  border-top: 1px solid var(--border-hairline);
   background-color: var(--bg-surface);
   padding-block: 3rem 2rem;
+}
+
+.footer-horizon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--sunset-stripe);
 }
 
 .footer-inner {
@@ -18,8 +27,9 @@
 .footer-title {
   margin: 0 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
@@ -65,5 +75,5 @@
 
 .footer-stack {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
 }

@@ -12,7 +12,7 @@
       <div class="skeleton-block sk-body"></div>
     </section>
   } @else if (profile(); as p) {
-    <!-- Editorial Intro -->
+    <!-- Intro -->
     <section class="about-hero" aria-labelledby="about-heading">
       <div class="about-intro-main">
         <span class="eyebrow">About Me</span>
@@ -28,8 +28,17 @@
         </div>
       </div>
 
+<<<<<<< HEAD
       <aside class="facts-card" aria-label="Snapshot">
         <app-brand-logo class="monogram-badge" variant="soft" />
+=======
+      <aside class="facts-card" aria-label="Profile overview">
+        <div class="facts-accent-bar" aria-hidden="true"></div>
+        <div class="facts-header">
+          <div class="monogram-badge" aria-hidden="true">{{ p.monogram }}</div>
+          <span class="facts-code">Profile Overview</span>
+        </div>
+>>>>>>> origin/feat/gta6-sunset-redesign
         <dl class="facts-list">
           <div>
             <dt>Based In</dt>
@@ -55,8 +64,8 @@
     </section>
 
     <!-- Current Learning Focus -->
-    <section class="about-section" aria-labelledby="focus-heading">
-      <span class="eyebrow">Engineering Growth</span>
+    <section class="about-section reveal-on-scroll" aria-labelledby="focus-heading">
+      <span class="eyebrow">Engineering Focus</span>
       <h2 id="focus-heading" class="section-heading">Current Learning Focus</h2>
       <div class="focus-grid">
         @for (item of p.learning_focus; track item.topic; let idx = $index) {
@@ -70,9 +79,9 @@
     </section>
 
     <!-- Skills & Toolkit -->
-    <section class="about-section" aria-labelledby="skills-heading">
-      <span class="eyebrow">Toolkit &amp; Methodologies</span>
-      <h2 id="skills-heading" class="section-heading">Technologies I Work With</h2>
+    <section class="about-section reveal-on-scroll" aria-labelledby="skills-heading">
+      <span class="eyebrow">Technical Toolkit</span>
+      <h2 id="skills-heading" class="section-heading">Technologies &amp; Methodologies</h2>
       <div class="skills-grid">
         @for (group of p.skill_groups; track group.title) {
           <div class="skill-group-card">
@@ -88,7 +97,7 @@
     </section>
 
     <!-- Connect -->
-    <section class="about-section connect-section" aria-labelledby="connect-heading">
+    <section class="about-section connect-section reveal-on-scroll" aria-labelledby="connect-heading">
       <div class="connect-header">
         <span class="eyebrow">Get In Touch</span>
         <h2 id="connect-heading" class="section-heading">Connect &amp; Follow Along</h2>
