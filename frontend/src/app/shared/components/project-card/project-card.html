@@ -1,12 +1,14 @@
-<article class="project-card" [attr.data-project-slug]="project().slug">
+<article class="project-card reveal-on-scroll" [attr.data-project-slug]="project().slug">
   @if (project().thumbnail_url) {
     <div class="card-media">
       <img
         [src]="project().thumbnail_url!"
-        [alt]="project().name + ' editorial illustration'"
+        [alt]="project().name + ' sunset illustration'"
         class="card-image"
         loading="lazy"
       />
+      <div class="card-media-vignette" aria-hidden="true"></div>
+      <span class="dossier-tag" aria-hidden="true">{{ dossierCode() }} // BUILD</span>
     </div>
   }
 

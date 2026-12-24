@@ -1,8 +1,17 @@
 .site-footer {
-  margin-top: 5.5rem;
-  border-top: 1px solid var(--border-hairline);
+  position: relative;
+  margin-top: 6rem;
   background-color: var(--bg-surface);
-  padding-block: 3rem 2rem;
+  padding-block: 3.25rem 2.25rem;
+}
+
+.footer-horizon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--sunset-stripe);
 }
 
 .footer-inner {
@@ -18,8 +27,9 @@
 .footer-title {
   margin: 0 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   color: var(--text-primary);
 }
 
@@ -39,7 +49,7 @@
 
 .footer-link {
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-secondary);
   transition: color var(--transition-fast);
 }
@@ -50,7 +60,8 @@
 
 .footer-link-mono {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
 }
 
 .footer-meta {
@@ -65,5 +76,6 @@
 
 .footer-stack {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
 }

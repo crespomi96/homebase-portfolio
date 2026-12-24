@@ -3,13 +3,11 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 
 export type ThemeMode = 'light' | 'dark';
 
-const THEME_STORAGE_KEY = 'homebase-theme';
+const THEME_STORAGE_KEY = 'homebase-theme-v2';
 
 /**
- * Signal-based theme service demonstrating modern Angular reactivity:
- * - signal() holds the active theme
- * - computed() derives boolean helper state
- * - effect() syncs DOM attribute & localStorage whenever theme changes
+ * Signal-based theme service managing Leonida Dusk (dark default) and
+ * Miami Daylight (light) modes with automatic DOM and localStorage sync.
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
@@ -27,7 +25,7 @@ export class ThemeService {
   }
 
   toggle(): void {
-    this.theme.update((current) => (current === 'light' ? 'dark' : 'light'));
+    this.theme.update((current) => (current === 'dark' ? 'light' : 'dark'));
   }
 
   setTheme(mode: ThemeMode): void {
@@ -45,12 +43,11 @@ export class ThemeService {
       if (stored === 'light' || stored === 'dark') {
         return stored;
       }
-      const prefersDark =
-        this.document.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-      return prefersDark ? 'dark' : 'light';
     } catch {
-      return 'light';
+      // Fall back to default Dusk mode below.
     }
+
+    return 'dark';
   }
 
   private persistTheme(mode: ThemeMode): void {

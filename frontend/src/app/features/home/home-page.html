@@ -1,66 +1,71 @@
 <div class="home-page">
-  <!-- Editorial Hero -->
-  <section class="hero-section container" aria-labelledby="hero-heading">
-    @if (loading()) {
-      <div class="hero-skeleton">
-        <div class="skeleton-block skeleton-eyebrow"></div>
-        <div class="skeleton-block skeleton-title"></div>
-        <div class="skeleton-block skeleton-copy"></div>
-      </div>
-    } @else {
-      <div class="hero-content">
-        <span class="eyebrow">Homebase Portfolio · {{ profile()?.name ?? 'Developer' }}</span>
-        <h1 id="hero-heading" class="display-title hero-title">
-          {{
-            profile()?.headline ??
-              'Full-stack builder crafting practical software — one focused project at a time.'
-          }}
-        </h1>
-        <p class="hero-summary">
-          {{
-            profile()?.hero_summary ??
-              'A central homebase linking my active web applications and ongoing full-stack engineering experiments.'
-          }}
-        </p>
+  <!-- Cinematic Sunset Hero -->
+  <section class="hero-banner" aria-labelledby="hero-heading">
+    <div class="hero-backdrop" aria-hidden="true"></div>
+    <div class="hero-scrim" aria-hidden="true"></div>
 
-        <div class="hero-actions">
-          <a id="hero-explore-projects-btn" href="#projects" class="btn btn-primary">
-            Explore Projects
-          </a>
-          <a id="hero-about-btn" routerLink="/about" class="btn btn-secondary">
-            About Me &amp; Focus
-          </a>
+    <div class="container hero-inner">
+      @if (loading()) {
+        <div class="hero-skeleton">
+          <div class="skeleton-block skeleton-eyebrow"></div>
+          <div class="skeleton-block skeleton-title"></div>
+          <div class="skeleton-block skeleton-copy"></div>
         </div>
+      } @else {
+        <div class="hero-content">
+          <span class="eyebrow">Homebase // {{ profile()?.name ?? 'Developer' }}</span>
+          <h1 id="hero-heading" class="display-title hero-title">
+            {{
+              profile()?.headline ??
+                'Full-stack builder crafting practical software — one focused project at a time.'
+            }}
+          </h1>
+          <p class="hero-summary">
+            {{
+              profile()?.hero_summary ??
+                'A central homebase linking my active web applications and ongoing full-stack engineering experiments.'
+            }}
+          </p>
 
-        @if (profile(); as p) {
-          <dl class="hero-facts" aria-label="Quick overview">
-            <div class="fact-item">
-              <dt>Active Projects</dt>
-              <dd>{{ projects().length }} Linked in Catalog</dd>
-            </div>
-            <div class="fact-item">
-              <dt>Current Stack</dt>
-              <dd>Angular 22 · FastAPI · Firebase</dd>
-            </div>
-            <div class="fact-item">
-              <dt>Status</dt>
-              <dd>{{ p.availability }}</dd>
-            </div>
-          </dl>
-        }
-      </div>
-    }
+          <div class="hero-actions">
+            <a id="hero-explore-projects-btn" href="#projects" class="btn btn-primary">
+              Explore Projects ↓
+            </a>
+            <a id="hero-about-btn" routerLink="/about" class="btn btn-secondary">
+              About Me &amp; Focus
+            </a>
+          </div>
+
+          @if (profile(); as p) {
+            <dl class="hero-facts" aria-label="Quick overview">
+              <div class="fact-item">
+                <dt>Active Builds</dt>
+                <dd>{{ projects().length }} Linked in Catalog</dd>
+              </div>
+              <div class="fact-item">
+                <dt>Core Stack</dt>
+                <dd>Angular 22 · FastAPI · Firebase</dd>
+              </div>
+              <div class="fact-item">
+                <dt>Availability</dt>
+                <dd>{{ p.availability }}</dd>
+              </div>
+            </dl>
+          }
+        </div>
+      }
+    </div>
   </section>
 
   <!-- Projects Hub -->
   <section id="projects" class="projects-section container" aria-labelledby="projects-heading">
     <div class="section-header">
       <div class="section-title-group">
-        <span class="eyebrow">Projects Hub</span>
+        <span class="eyebrow">01 // Projects Hub</span>
         <h2 id="projects-heading" class="section-heading">Current Builds &amp; Live Tools</h2>
         <p class="section-lead">
-          Every project below is served dynamically from the FastAPI catalog so future builds drop
-          straight into this grid.
+          Every project below loads dynamically from the FastAPI catalog so new builds drop straight
+          into this grid.
         </p>
       </div>
 
@@ -115,35 +120,35 @@
       </div>
     } @else {
       <div class="projects-grid">
-        @for (project of filteredProjects(); track project.slug) {
-          <app-project-card [project]="project" />
+        @for (project of filteredProjects(); track project.slug; let idx = $index) {
+          <app-project-card [project]="project" [index]="idx" />
         }
       </div>
     }
 
-    <!-- Future-ready Homebase note -->
-    <aside class="roadmap-strip" aria-label="Expanding portfolio catalog">
+    <!-- Expanding Homebase Strip -->
+    <aside class="roadmap-strip reveal-on-scroll" aria-label="Expanding portfolio catalog">
       <div class="roadmap-text">
         <span class="eyebrow">Built to Expand</span>
-        <h3 class="roadmap-title">Ready for every project that comes next</h3>
+        <h3 class="roadmap-title">Ready for Every Project That Comes Next</h3>
         <p class="roadmap-copy">
-          Job Application Tracker and Gig Tracker are just the start. Adding future projects is as
-          simple as appending a JSON entry in <code>backend/data/projects.json</code>—or swapping in
-          Cloud Firestore in Phase 2 without changing a single Angular template.
+          Job Application Tracker and Gig Tracker are just the opening chapter. Append a JSON entry
+          in <code>backend/data/projects.json</code>—or swap in Cloud Firestore in Phase 2 without
+          changing a single Angular template.
         </p>
       </div>
-      <a routerLink="/about" class="btn btn-secondary roadmap-link">Read the Architecture Story →</a>
+      <a routerLink="/about" class="btn btn-secondary">Read the Architecture Story →</a>
     </aside>
   </section>
 
   <!-- About Me Preview Strip -->
   @if (profile(); as p) {
-    <section class="about-preview container" aria-labelledby="about-preview-heading">
+    <section class="about-preview container reveal-on-scroll" aria-labelledby="about-preview-heading">
       <div class="about-preview-card">
         <div class="about-preview-copy">
-          <span class="eyebrow">About Me</span>
+          <span class="eyebrow">02 // About Me</span>
           <h2 id="about-preview-heading" class="section-heading">
-            Learning full-stack engineering in the open
+            Learning Full-Stack Engineering in the Open
           </h2>
           @if (p.about_paragraphs.length > 0) {
             <p class="preview-paragraph">{{ p.about_paragraphs[0] }}</p>
@@ -154,10 +159,13 @@
         </div>
 
         <div class="focus-preview-list">
-          @for (item of p.learning_focus; track item.topic) {
+          @for (item of p.learning_focus; track item.topic; let i = $index) {
             <div class="focus-preview-item">
-              <h3>{{ item.topic }}</h3>
-              <p>{{ item.description }}</p>
+              <span class="focus-num">0{{ i + 1 }}</span>
+              <div>
+                <h3>{{ item.topic }}</h3>
+                <p>{{ item.description }}</p>
+              </div>
             </div>
           }
         </div>
