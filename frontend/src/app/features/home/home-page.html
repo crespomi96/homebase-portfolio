@@ -1,8 +1,7 @@
 <div class="home-page">
-  <!-- Cinematic Sunset Hero -->
+  <!-- Executive Sunset-Ambient Hero -->
   <section class="hero-banner" aria-labelledby="hero-heading">
-    <div class="hero-backdrop" aria-hidden="true"></div>
-    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="hero-ambient" aria-hidden="true"></div>
 
     <div class="container hero-inner">
       @if (loading()) {
@@ -13,7 +12,7 @@
         </div>
       } @else {
         <div class="hero-content">
-          <span class="eyebrow">Homebase // {{ profile()?.name ?? 'Developer' }}</span>
+          <span class="eyebrow">Developer Portfolio · {{ profile()?.name ?? 'Homebase' }}</span>
           <h1 id="hero-heading" class="display-title hero-title">
             {{
               profile()?.headline ??
@@ -23,7 +22,7 @@
           <p class="hero-summary">
             {{
               profile()?.hero_summary ??
-                'A central homebase linking my active web applications and ongoing full-stack engineering experiments.'
+                'A central homebase linking my active web applications and ongoing full-stack engineering work.'
             }}
           </p>
 
@@ -32,14 +31,14 @@
               Explore Projects ↓
             </a>
             <a id="hero-about-btn" routerLink="/about" class="btn btn-secondary">
-              About Me &amp; Focus
+              About Me
             </a>
           </div>
 
           @if (profile(); as p) {
             <dl class="hero-facts" aria-label="Quick overview">
               <div class="fact-item">
-                <dt>Active Builds</dt>
+                <dt>Active Projects</dt>
                 <dd>{{ projects().length }} Linked in Catalog</dd>
               </div>
               <div class="fact-item">
@@ -61,11 +60,11 @@
   <section id="projects" class="projects-section container" aria-labelledby="projects-heading">
     <div class="section-header">
       <div class="section-title-group">
-        <span class="eyebrow">01 // Projects Hub</span>
+        <span class="eyebrow">Selected Projects</span>
         <h2 id="projects-heading" class="section-heading">Current Builds &amp; Live Tools</h2>
         <p class="section-lead">
-          Every project below loads dynamically from the FastAPI catalog so new builds drop straight
-          into this grid.
+          Each project is served dynamically from the FastAPI backend so new builds plug straight
+          into this catalog.
         </p>
       </div>
 
@@ -120,8 +119,8 @@
       </div>
     } @else {
       <div class="projects-grid">
-        @for (project of filteredProjects(); track project.slug; let idx = $index) {
-          <app-project-card [project]="project" [index]="idx" />
+        @for (project of filteredProjects(); track project.slug) {
+          <app-project-card [project]="project" />
         }
       </div>
     }
@@ -129,15 +128,15 @@
     <!-- Expanding Homebase Strip -->
     <aside class="roadmap-strip reveal-on-scroll" aria-label="Expanding portfolio catalog">
       <div class="roadmap-text">
-        <span class="eyebrow">Built to Expand</span>
-        <h3 class="roadmap-title">Ready for Every Project That Comes Next</h3>
+        <span class="eyebrow">Extensible Architecture</span>
+        <h3 class="roadmap-title">Built to scale with future projects</h3>
         <p class="roadmap-copy">
-          Job Application Tracker and Gig Tracker are just the opening chapter. Append a JSON entry
-          in <code>backend/data/projects.json</code>—or swap in Cloud Firestore in Phase 2 without
-          changing a single Angular template.
+          Job Application Tracker and Gig Tracker are just the beginning. Adding a new project takes
+          one JSON entry in <code>backend/data/projects.json</code>—or swapping the repository layer
+          to Cloud Firestore with zero frontend changes.
         </p>
       </div>
-      <a routerLink="/about" class="btn btn-secondary">Read the Architecture Story →</a>
+      <a routerLink="/about" class="btn btn-secondary">Architecture &amp; Focus →</a>
     </aside>
   </section>
 
@@ -146,9 +145,9 @@
     <section class="about-preview container reveal-on-scroll" aria-labelledby="about-preview-heading">
       <div class="about-preview-card">
         <div class="about-preview-copy">
-          <span class="eyebrow">02 // About Me</span>
+          <span class="eyebrow">About Me</span>
           <h2 id="about-preview-heading" class="section-heading">
-            Learning Full-Stack Engineering in the Open
+            Building &amp; learning full-stack engineering
           </h2>
           @if (p.about_paragraphs.length > 0) {
             <p class="preview-paragraph">{{ p.about_paragraphs[0] }}</p>

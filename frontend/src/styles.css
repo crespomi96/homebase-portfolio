@@ -1,119 +1,118 @@
 /* ==========================================================================
-   Homebase Portfolio — GTA VI Sunset-Orange Design System
-   Two cohesive moods:
-   - Leonida Dusk  ([data-theme='dark'], default) — deep twilight + solar orange
-   - Miami Daylight (:root / [data-theme='light']) — sunlit Art Deco stucco + deep sunset
-   Every text/button/badge pairing is engineered for WCAG AA / AAA legibility.
+   Homebase Portfolio — Refined Sunset-Orange Design System
+   Preserves the beloved Sunset-Orange, Warm Obsidian Dusk & Sunlit Ivory
+   color scheme with crisp modern software-engineering typography and restraint.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Miami Daylight — Sun-bleached Art Deco stucco & warm sand */
+  /* Daylight — Warm sunlit ivory & crisp white cards */
   --bg-canvas: #fff8f1;
   --bg-surface: #ffffff;
   --bg-subtle: #f6ebe0;
   --bg-elevated-hover: #fcf2e8;
   --bg-nav: rgba(255, 248, 241, 0.88);
-  --bg-glass: rgba(255, 255, 255, 0.78);
+  --bg-glass: rgba(255, 255, 255, 0.85);
 
   /* Ink hierarchy */
   --text-primary: #171219;
   --text-secondary: #514450;
   --text-muted: #766773;
 
-  /* Borders & warm architectural dividers */
+  /* Borders & architectural dividers */
   --border-hairline: #e9d9ca;
   --border-strong: #d4b9a3;
 
-  /* Role-separated Orange Tokens (WCAG-compliant contrast) */
-  --accent-primary: #c23e0a;     /* >= 5.6:1 AA+ with white text on light bg */
+  /* Role-separated Orange Tokens (WCAG AA+ compliant) */
+  --accent-primary: #c23e0a;     /* >= 5.6:1 AA+ with white text */
   --accent-hover: #a03006;
-  --accent-bright: #f25c19;      /* Vibrant sunset graphic / border / bar accent */
-  --accent-amber: #d97706;       /* Golden-hour warm secondary */
-  --accent-soft: rgba(242, 92, 25, 0.12);
+  --accent-bright: #f25c19;      /* Vibrant sunset accent for bars & borders */
+  --accent-amber: #d97706;       /* Warm amber secondary */
+  --accent-soft: rgba(242, 92, 25, 0.11);
   --accent-ink: #ffffff;
   --accent-glow: rgba(242, 92, 25, 0.2);
 
-  /* Semantic status indicators (Coastal Teal + Golden Amber) */
-  --status-live-bg: rgba(15, 118, 110, 0.12);
+  /* Semantic status indicators (Teal + Sunset Amber) */
+  --status-live-bg: rgba(15, 118, 110, 0.11);
   --status-live-ink: #0f766e;
-  --status-progress-bg: rgba(194, 62, 10, 0.12);
+  --status-progress-bg: rgba(194, 62, 10, 0.11);
   --status-progress-ink: #b83b0a;
   --status-planned-bg: rgba(81, 68, 80, 0.1);
   --status-planned-ink: #514450;
 
-  /* Sunset horizon gradient & hero readability scrim */
+  /* Subtle Sunset Ambient Glow (Pure CSS, zero video-game scenery) */
   --sunset-stripe: linear-gradient(90deg, #c23e0a 0%, #f25c19 52%, #f59e0b 100%);
-  --hero-scrim:
-    linear-gradient(96deg, rgba(255, 248, 241, 0.97) 0%, rgba(255, 248, 241, 0.9) 48%, rgba(255, 248, 241, 0.42) 100%),
-    linear-gradient(180deg, rgba(255, 248, 241, 0.15) 0%, #fff8f1 100%);
+  --hero-ambient:
+    radial-gradient(65% 85% at 88% 12%, rgba(242, 92, 25, 0.13) 0%, rgba(245, 158, 11, 0.06) 42%, transparent 74%),
+    radial-gradient(45% 65% at 15% 85%, rgba(15, 118, 110, 0.05) 0%, transparent 70%);
 
-  /* Depth & tactile elevation */
-  --shadow-sm: 0 2px 6px rgba(23, 18, 25, 0.06);
-  --shadow-md: 0 14px 32px -12px rgba(23, 18, 25, 0.13), 0 2px 8px rgba(23, 18, 25, 0.05);
-  --shadow-lg: 0 24px 48px -16px rgba(194, 62, 10, 0.18), 0 6px 16px rgba(23, 18, 25, 0.08);
+  /* Elevation */
+  --shadow-sm: 0 2px 6px rgba(23, 18, 25, 0.05);
+  --shadow-md: 0 12px 28px -12px rgba(23, 18, 25, 0.11), 0 2px 6px rgba(23, 18, 25, 0.04);
+  --shadow-lg: 0 22px 44px -16px rgba(194, 62, 10, 0.16), 0 6px 14px rgba(23, 18, 25, 0.07);
 
-  /* Typography */
-  --font-display: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+  /* Modern Engineering Typography */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Layout & radii (slightly sharper Art Deco geometry) */
-  --container-max: 1160px;
-  --radius-sm: 6px;
+  /* Layout & radii */
+  --container-max: 1140px;
+  --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-pill: 999px;
   --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-base: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Leonida Dusk — Warm obsidian twilight (never flat sterile black) */
+  /* Dusk — Deep warm obsidian surfaces (same beloved palette) */
   --bg-canvas: #110e14;
   --bg-surface: #1a1520;
   --bg-subtle: #241d2c;
   --bg-elevated-hover: #2b2234;
-  --bg-nav: rgba(17, 14, 20, 0.84);
-  --bg-glass: rgba(26, 21, 32, 0.72);
+  --bg-nav: rgba(17, 14, 20, 0.86);
+  --bg-glass: rgba(26, 21, 32, 0.78);
 
-  /* Crisp off-white twilight inks */
+  /* Crisp off-white inks */
   --text-primary: #fbf6f0;
   --text-secondary: #cbbec7;
   --text-muted: #988996;
 
-  /* Warm dusk structural hairlines */
+  /* Warm dusk borders */
   --border-hairline: #2e2536;
   --border-strong: #493b52;
 
-  /* Solar Sunset Orange (7.8:1 AAA contrast with deep #120E14 button ink!) */
+  /* Solar Sunset Orange (~7.8:1 AAA contrast with #120E14 button text) */
   --accent-primary: #ff6b2b;
   --accent-hover: #ff8547;
   --accent-bright: #ff8a3d;
   --accent-amber: #ffb84d;
-  --accent-soft: rgba(255, 107, 43, 0.16);
+  --accent-soft: rgba(255, 107, 43, 0.15);
   --accent-ink: #120e14;
-  --accent-glow: rgba(255, 107, 43, 0.28);
+  --accent-glow: rgba(255, 107, 43, 0.25);
 
-  /* Vice Coast Teal & Warm Golden Amber status indicators */
-  --status-live-bg: rgba(45, 212, 191, 0.14);
+  /* Crisp Teal & Warm Amber status indicators */
+  --status-live-bg: rgba(45, 212, 191, 0.13);
   --status-live-ink: #2dd4bf;
-  --status-progress-bg: rgba(255, 184, 77, 0.15);
+  --status-progress-bg: rgba(255, 184, 77, 0.14);
   --status-progress-ink: #ffb84d;
   --status-planned-bg: rgba(203, 190, 199, 0.14);
   --status-planned-ink: #cbbec7;
 
+  /* Refined studio ambient glow — warm sunset aura, zero game scenery */
   --sunset-stripe: linear-gradient(90deg, #ff512f 0%, #ff6b2b 48%, #ffb84d 100%);
-  --hero-scrim:
-    linear-gradient(95deg, rgba(17, 14, 20, 0.94) 0%, rgba(17, 14, 20, 0.72) 44%, rgba(17, 14, 20, 0.06) 100%),
-    linear-gradient(180deg, rgba(17, 14, 20, 0.05) 55%, #110e14 100%);
+  --hero-ambient:
+    radial-gradient(62% 85% at 88% 10%, rgba(255, 107, 43, 0.18) 0%, rgba(255, 184, 77, 0.07) 42%, transparent 72%),
+    radial-gradient(45% 65% at 12% 90%, rgba(45, 212, 191, 0.06) 0%, transparent 68%);
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 16px 36px -12px rgba(0, 0, 0, 0.62), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-  --shadow-lg: 0 26px 54px -16px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 107, 43, 0.26);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 14px 32px -12px rgba(0, 0, 0, 0.56), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-lg: 0 24px 48px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 107, 43, 0.24);
 }
 
 /* Base reset */
@@ -144,14 +143,14 @@ body {
     color var(--transition-base);
 }
 
-/* Subtle cinematic film-grain texture (keeps surfaces tactile, never sterile) */
+/* Very subtle tactile studio surface grain */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 90;
-  opacity: 0.025;
+  opacity: 0.018;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
@@ -176,7 +175,7 @@ button {
   border-radius: 4px;
 }
 
-/* Shared container & poster-editorial typography */
+/* Shared container & modern software-engineering typography */
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -191,15 +190,16 @@ button {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-primary);
 }
 
 .eyebrow::before {
   content: '';
-  width: 1.35rem;
+  width: 1.25rem;
   height: 2px;
+  border-radius: 2px;
   background: var(--sunset-stripe);
   flex-shrink: 0;
 }
@@ -208,20 +208,18 @@ button {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  line-height: 0.96;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
   color: var(--text-primary);
 }
 
 .section-heading {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  font-size: clamp(1.75rem, 3.1vw, 2.35rem);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.015em;
-  line-height: 1.04;
+  letter-spacing: -0.028em;
+  line-height: 1.15;
   color: var(--text-primary);
 }
 
@@ -231,11 +229,11 @@ button {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.76rem 1.45rem;
+  padding: 0.72rem 1.35rem;
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   border: 1px solid transparent;
   cursor: pointer;
   transition:
@@ -253,13 +251,13 @@ button {
 .btn-primary {
   background-color: var(--accent-primary);
   color: var(--accent-ink);
-  box-shadow: 0 8px 24px -10px var(--accent-glow);
+  box-shadow: 0 8px 22px -10px var(--accent-glow);
 }
 
 .btn-primary:hover {
   background-color: var(--accent-hover);
-  box-shadow: 0 12px 28px -8px var(--accent-glow);
-  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -8px var(--accent-glow);
+  transform: translateY(-1px);
 }
 
 .btn-secondary {
@@ -271,15 +269,15 @@ button {
 .btn-secondary:hover {
   background-color: var(--bg-subtle);
   border-color: var(--accent-bright);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 /* Monospace stack pills */
 .tech-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.26rem 0.65rem;
-  border-radius: 4px;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-hairline);
   font-family: var(--font-mono);
@@ -289,18 +287,17 @@ button {
   white-space: nowrap;
 }
 
-/* Status badges (single-line safe at all viewports) */
+/* Status badges (single-line safe across all viewports) */
 .status-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
+  gap: 0.4rem;
   padding: 0.24rem 0.72rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: 0.71rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.03em;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -341,11 +338,11 @@ button {
 @keyframes sunset-reveal-up {
   from {
     opacity: 0;
-    transform: translateY(22px) scale(0.985);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -372,7 +369,7 @@ button {
     .reveal-on-scroll {
       animation: sunset-reveal-up 1ms cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-timeline: view();
-      animation-range: entry 0% entry 28%;
+      animation-range: entry 0% entry 26%;
     }
   }
 }
@@ -381,23 +378,23 @@ button {
 @keyframes vt-fade-out {
   to {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-4px);
   }
 }
 
 @keyframes vt-fade-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) {
-    animation: 180ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
+    animation: 160ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
   }
   ::view-transition-new(root) {
-    animation: 240ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
+    animation: 220ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
   }
 }
 
@@ -410,13 +407,12 @@ button {
 }
 
 .filter-chip {
-  padding: 0.45rem 0.95rem;
+  padding: 0.44rem 0.92rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-hairline);
   background-color: var(--bg-surface);
   color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   transition:

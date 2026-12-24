@@ -12,10 +12,10 @@
       <div class="skeleton-block sk-body"></div>
     </section>
   } @else if (profile(); as p) {
-    <!-- Editorial Intro -->
+    <!-- Intro -->
     <section class="about-hero" aria-labelledby="about-heading">
       <div class="about-intro-main">
-        <span class="eyebrow">01 // Story</span>
+        <span class="eyebrow">About Me</span>
         <h1 id="about-heading" class="display-title about-title">
           Hi, I'm {{ p.name }}.
         </h1>
@@ -28,11 +28,11 @@
         </div>
       </div>
 
-      <aside class="facts-card" aria-label="Snapshot">
+      <aside class="facts-card" aria-label="Profile overview">
         <div class="facts-accent-bar" aria-hidden="true"></div>
         <div class="facts-header">
           <div class="monogram-badge" aria-hidden="true">{{ p.monogram }}</div>
-          <span class="facts-code">DOSSIER // PROFILE</span>
+          <span class="facts-code">Profile Overview</span>
         </div>
         <dl class="facts-list">
           <div>
@@ -60,12 +60,12 @@
 
     <!-- Current Learning Focus -->
     <section class="about-section reveal-on-scroll" aria-labelledby="focus-heading">
-      <span class="eyebrow">02 // Engineering Growth</span>
+      <span class="eyebrow">Engineering Focus</span>
       <h2 id="focus-heading" class="section-heading">Current Learning Focus</h2>
       <div class="focus-grid">
         @for (item of p.learning_focus; track item.topic; let idx = $index) {
           <article class="focus-card">
-            <span class="focus-index">0{{ idx + 1 }} // TRACK</span>
+            <span class="focus-index">0{{ idx + 1 }}</span>
             <h3>{{ item.topic }}</h3>
             <p>{{ item.description }}</p>
           </article>
@@ -75,8 +75,8 @@
 
     <!-- Skills & Toolkit -->
     <section class="about-section reveal-on-scroll" aria-labelledby="skills-heading">
-      <span class="eyebrow">03 // Toolkit &amp; Methodologies</span>
-      <h2 id="skills-heading" class="section-heading">Technologies I Work With</h2>
+      <span class="eyebrow">Technical Toolkit</span>
+      <h2 id="skills-heading" class="section-heading">Technologies &amp; Methodologies</h2>
       <div class="skills-grid">
         @for (group of p.skill_groups; track group.title) {
           <div class="skill-group-card">
@@ -94,7 +94,7 @@
     <!-- Connect -->
     <section class="about-section connect-section reveal-on-scroll" aria-labelledby="connect-heading">
       <div class="connect-header">
-        <span class="eyebrow">04 // Get In Touch</span>
+        <span class="eyebrow">Get In Touch</span>
         <h2 id="connect-heading" class="section-heading">Connect &amp; Follow Along</h2>
       </div>
       <div class="social-grid">
