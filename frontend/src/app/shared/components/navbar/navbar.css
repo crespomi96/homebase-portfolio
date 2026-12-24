@@ -23,17 +23,8 @@
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 10px;
-  background-color: var(--text-primary);
-  color: var(--bg-canvas);
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  width: 2.35rem;
+  height: 2.35rem;
   transition: transform var(--transition-fast);
 }
 

@@ -1,0 +1,54 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.brand-logo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.brand-logo-svg.is-solid {
+  --logo-bg: var(--text-primary);
+  --logo-ink: var(--bg-canvas);
+  --logo-accent: var(--accent-on-ink);
+  --logo-brace: color-mix(in srgb, var(--bg-canvas) 68%, transparent);
+}
+
+.brand-logo-svg.is-soft {
+  --logo-bg: var(--accent-soft);
+  --logo-ink: var(--text-primary);
+  --logo-accent: var(--accent-primary);
+  --logo-brace: color-mix(in srgb, var(--text-primary) 58%, transparent);
+}
+
+.brand-logo-svg.is-plain {
+  --logo-bg: transparent;
+  --logo-ink: var(--text-primary);
+  --logo-accent: var(--accent-primary);
+  --logo-brace: color-mix(in srgb, var(--text-primary) 56%, transparent);
+}
+
+.logo-bg {
+  fill: var(--logo-bg);
+  transition: fill var(--transition-base);
+}
+
+.logo-ink {
+  fill: var(--logo-ink);
+  transition: fill var(--transition-base);
+}
+
+.logo-accent {
+  fill: var(--logo-accent);
+  transition: fill var(--transition-base);
+}
+
+.logo-brace {
+  stroke: var(--logo-brace);
+  transition: stroke var(--transition-base);
+}
