@@ -1,10 +1,10 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" routerLink="/" aria-label="Homebase Portfolio home">
-      <span class="brand-mark" aria-hidden="true">HB</span>
+      <app-brand-logo class="brand-mark" variant="solid" />
       <span class="brand-text">
         <span class="brand-name">Homebase</span>
-        <span class="brand-sub">Portfolio &amp; Lab</span>
+        <span class="brand-sub">Developer Portfolio</span>
       </span>
     </a>
 
@@ -25,6 +25,14 @@
         class="nav-link"
       >
         Projects
+      </a>
+      <a
+        id="nav-roadmap-link"
+        routerLink="/roadmap"
+        routerLinkActive="is-active"
+        class="nav-link"
+      >
+        Roadmap
       </a>
       <a
         id="nav-about-link"
@@ -51,7 +59,7 @@
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.8"
+            stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"
@@ -73,7 +81,7 @@
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.8"
+            stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"

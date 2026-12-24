@@ -1,0 +1,129 @@
+<div class="ledger-shell" role="region" aria-label="Editorial roadmap ledger grouped by project">
+  @if (groups().length === 0) {
+    <div class="ledger-empty">
+      <p>No milestones match your current filter.</p>
+    </div>
+  } @else {
+    @for (group of groups(); track group.project.slug) {
+      <section class="project-ledger-section" [attr.aria-labelledby]="'ledger-' + group.project.slug">
+        <header class="project-ledger-header">
+          <div class="project-heading-group">
+            <span class="eyebrow">{{ group.project.category }}</span>
+            <h2 [id]="'ledger-' + group.project.slug" class="project-ledger-title">
+              {{ group.project.name }}
+            </h2>
+          </div>
+
+          <div class="project-progress-block">
+            <div class="progress-meta">
+              <span class="progress-ratio">
+                {{ group.project.shipped_items }} / {{ group.project.total_items }} shipped
+              </span>
+              <span class="progress-percent">{{ group.project.progress_percent }}%</span>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              [attr.aria-valuenow]="group.project.progress_percent"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-label]="group.project.name + ' milestone completion'"
+            >
+              <div
+                class="progress-fill"
+                [style.width.%]="group.project.progress_percent"
+              ></div>
+            </div>
+          </div>
+        </header>
+
+        @if (group.items.length === 0) {
+          <div class="project-ledger-empty">
+            <span>No milestones logged for this track yet.</span>
+            @if (studioMode()) {
+              <button
+                type="button"
+                class="ledger-add-inline"
+                (click)="addForProject.emit(group.project.slug)"
+              >
+                + Add milestone
+              </button>
+            }
+          </div>
+        } @else {
+          <ol class="ledger-rows">
+            @for (item of group.items; track item.id) {
+              <li class="ledger-row" [class.is-shipped]="item.stage === 'shipped'">
+                <div class="row-stage-col">
+                  @if (studioMode()) {
+                    <select
+                      class="stage-select"
+                      [attr.aria-label]="'Stage for ' + item.title"
+                      [value]="item.stage"
+                      (change)="onStageSelect(item, $event)"
+                    >
+                      @for (stage of stages; track stage) {
+                        <option [value]="stage">{{ stageMeta[stage].label }}</option>
+                      }
+                    </select>
+                  } @else {
+                    <span class="status-badge" [attr.data-status]="item.stage">
+                      {{ stageMeta[item.stage].label }}
+                    </span>
+                  }
+                </div>
+
+                <div class="row-main-col">
+                  <div class="row-title-line">
+                    <h3 class="row-title">{{ item.title }}</h3>
+                    <span class="row-priority" [attr.data-priority]="item.priority">
+                      {{ priorityLabels[item.priority] }}
+                    </span>
+                  </div>
+                  @if (item.summary) {
+                    <p class="row-summary">{{ item.summary }}</p>
+                  }
+                </div>
+
+                <div class="row-meta-col">
+                  @if (item.tags.length > 0) {
+                    <div class="row-tags">
+                      @for (tag of item.tags.slice(0, 3); track tag) {
+                        <span class="tech-pill row-tag">{{ tag }}</span>
+                      }
+                    </div>
+                  }
+                  <div class="row-right-meta">
+                    <span class="row-target">{{ item.target_label }}</span>
+                    @if (studioMode()) {
+                      <button
+                        type="button"
+                        class="row-edit-btn"
+                        [attr.aria-label]="'Edit ' + item.title"
+                        (click)="itemSelected.emit(item)"
+                      >
+                        Edit
+                      </button>
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ol>
+
+          @if (studioMode()) {
+            <div class="project-ledger-footer">
+              <button
+                type="button"
+                class="ledger-add-inline"
+                (click)="addForProject.emit(group.project.slug)"
+              >
+                + Add milestone to {{ group.project.name }}
+              </button>
+            </div>
+          }
+        }
+      </section>
+    }
+  }
+</div>

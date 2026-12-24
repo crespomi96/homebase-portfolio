@@ -8,6 +8,7 @@ any business logic or API routers.
 from typing import Protocol
 from app.schemas.profile import Profile
 from app.schemas.project import Project
+from app.schemas.roadmap import RoadmapItem
 
 
 class ProjectRepository(Protocol):
@@ -27,4 +28,16 @@ class ProfileRepository(Protocol):
 
     def get_profile(self) -> Profile:
         """Return the owner profile."""
+        ...
+
+
+class RoadmapRepository(Protocol):
+    """Contract for reading and persisting Roadmap milestones."""
+
+    def list_all(self) -> list[RoadmapItem]:
+        """Return all persisted roadmap items."""
+        ...
+
+    def save_all(self, items: list[RoadmapItem]) -> None:
+        """Persist the full ordered list of roadmap items atomically."""
         ...

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "rm-01",
+    "title": "Unified shift & payout ledger",
+    "summary": "Log shifts, platform earnings, and expenses across multiple gig apps with automatic weekly summaries.",
+    "project_slug": "gig-tracker",
+    "stage": "shipped",
+    "priority": "high",
+    "position": 0,
+    "tags": ["Google Sheets", "Google Antigravity"],
+    "target_label": "v1.0 Shipped",
+    "updated_at": "2026-12-10T18:00:00Z"
+  },
+  {
+    "id": "rm-02",
+    "title": "Editorial Light & Warm Dark portfolio shell",
+    "summary": "Established Fraunces + Plus Jakarta Sans typography, CSS custom property tokens, and FastAPI catalog endpoints.",
+    "project_slug": "homebase-portfolio",
+    "stage": "shipped",
+    "priority": "medium",
+    "position": 1,
+    "tags": ["Angular 22", "Vanilla CSS", "FastAPI"],
+    "target_label": "Phase 1",
+    "updated_at": "2026-12-14T20:30:00Z"
+  },
+  {
+    "id": "rm-03",
+    "title": "Stage-by-stage interview pipeline & follow-up reminders",
+    "summary": "Track applications from saved leads through final interviews with timely follow-up prompts and role notes.",
+    "project_slug": "job-application-tracker",
+    "stage": "building",
+    "priority": "high",
+    "position": 0,
+    "tags": ["Google Sheets", "Google Antigravity", "Gmail"],
+    "target_label": "Active Sprint",
+    "updated_at": "2026-12-22T16:15:00Z"
+  },
+  {
+    "id": "rm-04",
+    "title": "Dual-mode Kanban & Editorial Roadmap hub",
+    "summary": "Interactive flow workspace with touch-friendly spring-sorted drag-and-drop, editorial ledger view, and studio edit mode.",
+    "project_slug": "homebase-portfolio",
+    "stage": "building",
+    "priority": "high",
+    "position": 1,
+    "tags": ["Angular 22", "Signals", "FastAPI"],
+    "target_label": "Active Build",
+    "updated_at": "2026-12-24T17:45:00Z"
+  },
+  {
+    "id": "rm-05",
+    "title": "Weekly net hourly rate & mileage insights",
+    "summary": "Surface true take-home hourly averages after fuel and mileage deductions across each platform.",
+    "project_slug": "gig-tracker",
+    "stage": "building",
+    "priority": "medium",
+    "position": 2,
+    "tags": ["Analytics", "Google Sheets"],
+    "target_label": "v1.2",
+    "updated_at": "2026-12-21T14:00:00Z"
+  },
+  {
+    "id": "rm-06",
+    "title": "Compensation notes & offer comparison sheet",
+    "summary": "Side-by-side breakdown of base salary, equity, benefits, and role alignment for late-stage interviews.",
+    "project_slug": "job-application-tracker",
+    "stage": "designing",
+    "priority": "medium",
+    "position": 0,
+    "tags": ["Google Sheets", "Gmail"],
+    "target_label": "Next Sprint",
+    "updated_at": "2026-12-20T19:10:00Z"
+  },
+  {
+    "id": "rm-07",
+    "title": "Cloud Firestore repository adapter for Phase 2",
+    "summary": "Implement the Repository protocols against Firestore so catalog and roadmap writes scale seamlessly in cloud hosting.",
+    "project_slug": "homebase-portfolio",
+    "stage": "designing",
+    "priority": "medium",
+    "position": 1,
+    "tags": ["FastAPI", "Firestore"],
+    "target_label": "Phase 2",
+    "updated_at": "2026-12-19T22:00:00Z"
+  },
+  {
+    "id": "rm-08",
+    "title": "Quarterly CSV tax & expense export",
+    "summary": "One-click structured CSV export for mileage logs, deductible expenses, and platform payout statements.",
+    "project_slug": "gig-tracker",
+    "stage": "planned",
+    "priority": "low",
+    "position": 0,
+    "tags": ["Export", "Google Sheets"],
+    "target_label": "Backlog",
+    "updated_at": "2026-12-18T12:00:00Z"
+  },
+  {
+    "id": "rm-09",
+    "title": "One-click job posting capture bookmarklet",
+    "summary": "Quickly clip company name, title, and listing URL straight into the Job Application Tracker inbox.",
+    "project_slug": "job-application-tracker",
+    "stage": "planned",
+    "priority": "low",
+    "position": 1,
+    "tags": ["Productivity", "Google Antigravity"],
+    "target_label": "Q2 Idea",
+    "updated_at": "2026-12-17T11:30:00Z"
+  }
+]

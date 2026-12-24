@@ -1,20 +1,35 @@
-.hero-section {
-  padding-block: clamp(3.5rem, 8vw, 6.25rem) clamp(2.5rem, 6vw, 4.5rem);
+.hero-banner {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.hero-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--hero-ambient);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  padding-block: clamp(3rem, 6.5vw, 5rem) clamp(2.5rem, 5vw, 4rem);
 }
 
 .hero-content {
-  max-width: 52rem;
+  max-width: 48rem;
 }
 
 .hero-title {
   margin-top: 1rem;
-  font-size: clamp(2.35rem, 5.2vw, 3.85rem);
+  font-size: clamp(2.15rem, 4.3vw, 3.45rem);
 }
 
 .hero-summary {
-  margin: 1.5rem 0 0;
-  max-width: 60ch;
-  font-size: clamp(1.04rem, 1.4vw, 1.16rem);
+  margin: 1.25rem 0 0;
+  max-width: 58ch;
+  font-size: clamp(0.98rem, 1.25vw, 1.08rem);
   color: var(--text-secondary);
 }
 
@@ -22,36 +37,40 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem;
-  margin-top: 2rem;
+  margin-top: 1.8rem;
 }
 
 .hero-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
-  margin: 3.25rem 0 0;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--border-hairline);
+  gap: 1.25rem;
+  margin: 2.75rem 0 0;
+  padding: 1.25rem 1.45rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-glass);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(12px);
 }
 
 .fact-item dt {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.69rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 0.3rem;
+  color: var(--accent-primary);
+  margin-bottom: 0.28rem;
 }
 
 .fact-item dd {
   margin: 0;
-  font-size: 0.94rem;
+  font-size: 0.91rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .projects-section {
-  padding-top: 2rem;
+  padding-top: clamp(3rem, 6vw, 4.5rem);
   scroll-margin-top: 5.25rem;
 }
 
@@ -75,47 +94,7 @@
 .section-lead {
   margin: 0.65rem 0 0;
   color: var(--text-secondary);
-  font-size: 0.96rem;
-}
-
-.filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.filter-chip {
-  padding: 0.45rem 0.95rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-hairline);
-  background-color: var(--bg-surface);
-  color: var(--text-secondary);
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.filter-chip:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-}
-
-.filter-chip.is-selected {
-  background-color: var(--text-primary);
-  border-color: var(--text-primary);
-  color: var(--bg-canvas);
-}
-
-.filter-count {
-  margin-left: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--text-muted);
+  font-size: 0.95rem;
 }
 
 .projects-grid {
@@ -131,41 +110,32 @@
   justify-content: space-between;
   gap: 1.5rem;
   margin-top: 2.25rem;
-  padding: 1.65rem 1.85rem;
-  border-radius: var(--radius-lg);
-  background-color: var(--bg-subtle);
+  padding: 1.6rem 1.85rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--accent-primary);
 }
 
-.roadmap-text {
-  max-width: 44rem;
-}
-
+.roadmap-text { max-width: 44rem; }
 .roadmap-title {
-  margin: 0.4rem 0 0.45rem;
+  margin: 0.45rem 0 0.35rem;
   font-family: var(--font-display);
   font-size: 1.25rem;
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
-
-.roadmap-copy {
-  margin: 0;
-  font-size: 0.92rem;
-  color: var(--text-secondary);
-}
-
+.roadmap-copy { margin: 0; font-size: 0.92rem; color: var(--text-secondary); }
 .roadmap-copy code {
   font-family: var(--font-mono);
   font-size: 0.84em;
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
-  background-color: var(--bg-surface);
+  background-color: var(--bg-subtle);
   border: 1px solid var(--border-hairline);
 }
 
-.about-preview {
-  margin-top: 4.5rem;
-}
+.about-preview { margin-top: 4.5rem; }
 
 .about-preview-card {
   display: grid;
@@ -175,77 +145,28 @@
   border-radius: var(--radius-lg);
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
-.about-preview-copy .section-heading {
-  margin-top: 0.6rem;
-}
-
-.preview-paragraph {
-  margin: 1rem 0 1.75rem;
-  color: var(--text-secondary);
-}
-
-.focus-preview-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
+.about-preview-copy .section-heading { margin-top: 0.6rem; }
+.preview-paragraph { margin: 1rem 0 1.75rem; color: var(--text-secondary); }
+.focus-preview-list { display: flex; flex-direction: column; gap: 1.15rem; }
 
 .focus-preview-item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.75rem;
   padding-bottom: 1.1rem;
   border-bottom: 1px solid var(--border-hairline);
 }
 
-.focus-preview-item:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.focus-preview-item h3 {
-  margin: 0 0 0.3rem;
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.focus-preview-item p {
-  margin: 0;
-  font-size: 0.89rem;
-  color: var(--text-secondary);
-}
-
-.error-banner,
-.empty-state {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.5rem 1.75rem;
-  border-radius: var(--radius-md);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-}
-
-.error-title {
-  margin: 0 0 0.25rem;
-  font-weight: 600;
-}
-
-.error-copy {
-  margin: 0;
-  font-size: 0.92rem;
-  color: var(--text-secondary);
-}
-
-.hero-skeleton {
-  display: grid;
-  gap: 1rem;
-  max-width: 44rem;
-}
-
+.focus-preview-item:last-child { padding-bottom: 0; border-bottom: none; }
+.focus-num { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; color: var(--accent-primary); padding-top: 0.1rem; }
+.focus-preview-item h3 { margin: 0 0 0.25rem; font-size: 0.98rem; font-weight: 700; color: var(--text-primary); }
+.focus-preview-item p { margin: 0; font-size: 0.89rem; color: var(--text-secondary); }
+.error-title { margin: 0 0 0.25rem; font-weight: 700; }
+.error-copy { margin: 0; font-size: 0.92rem; color: var(--text-secondary); }
+.hero-skeleton { display: grid; gap: 1rem; max-width: 44rem; }
 .skeleton-eyebrow { height: 1rem; width: 12rem; }
 .skeleton-title { height: 5.5rem; }
 .skeleton-copy { height: 3.5rem; width: 85%; }

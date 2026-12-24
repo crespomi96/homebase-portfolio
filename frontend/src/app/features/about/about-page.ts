@@ -2,11 +2,12 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Profile } from '../../core/models/portfolio.models';
 import { PortfolioApiService } from '../../core/services/portfolio-api.service';
+import { BrandLogo } from '../../shared/components/brand-logo/brand-logo';
 
 @Component({
   selector: 'app-about-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, BrandLogo],
   templateUrl: './about-page.html',
   styleUrl: './about-page.css',
 })

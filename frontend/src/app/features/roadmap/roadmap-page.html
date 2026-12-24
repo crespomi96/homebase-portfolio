@@ -1,0 +1,234 @@
+<div class="roadmap-page">
+  <!-- Editorial Header & Mode Controls -->
+  <section class="roadmap-header container" aria-labelledby="roadmap-heading">
+    <div class="header-top-row">
+      <div class="header-copy">
+        <span class="eyebrow">Build-in-Public Roadmap</span>
+        <h1 id="roadmap-heading" class="display-title roadmap-title">
+          Project Flow &amp; Milestones
+        </h1>
+        <p class="roadmap-lead">
+          Live delivery flow across active Homebase builds—switch between the tactile Kanban board
+          and the editorial roadmap ledger, or toggle Studio Edit to drag and update milestones.
+        </p>
+      </div>
+
+      <div class="header-controls">
+        <div class="view-segment" role="tablist" aria-label="Choose roadmap view">
+          <button
+            id="view-board-btn"
+            type="button"
+            role="tab"
+            class="segment-btn"
+            [class.is-active]="store.viewMode() === 'board'"
+            [attr.aria-selected]="store.viewMode() === 'board'"
+            (click)="store.setViewMode('board')"
+          >
+            Board
+          </button>
+          <button
+            id="view-ledger-btn"
+            type="button"
+            role="tab"
+            class="segment-btn"
+            [class.is-active]="store.viewMode() === 'ledger'"
+            [attr.aria-selected]="store.viewMode() === 'ledger'"
+            (click)="store.setViewMode('ledger')"
+          >
+            Roadmap
+          </button>
+        </div>
+
+        <button
+          id="studio-mode-toggle-btn"
+          type="button"
+          class="studio-toggle"
+          [class.is-active]="store.studioMode()"
+          [attr.aria-pressed]="store.studioMode()"
+          (click)="store.toggleStudioMode()"
+        >
+          <span class="studio-dot" aria-hidden="true"></span>
+          <span>{{ store.studioMode() ? 'Studio Edit' : 'Preview Mode' }}</span>
+        </button>
+
+        @if (store.studioMode()) {
+          <button
+            id="new-milestone-btn"
+            type="button"
+            class="btn btn-primary new-milestone-btn"
+            (click)="openCreateDrawer()"
+          >
+            + New Milestone
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Editorial Flow Pulse Strip -->
+    @if (!store.loading() && !store.errorMessage()) {
+      @let s = store.stats();
+      <dl class="flow-facts" aria-label="Roadmap summary metrics">
+        <div class="flow-fact-item">
+          <dt>Milestones</dt>
+          <dd>{{ s.total }} Tracked</dd>
+        </div>
+        <div class="flow-fact-item">
+          <dt>In Flight</dt>
+          <dd>{{ s.inFlight }} Designing &amp; Building</dd>
+        </div>
+        <div class="flow-fact-item">
+          <dt>Shipped</dt>
+          <dd>{{ s.shipped }} Completed</dd>
+        </div>
+        <div class="flow-fact-item">
+          <dt>Delivery Cadence</dt>
+          <dd class="cadence-value">
+            <span>{{ s.completionPercent }}% Complete</span>
+            <span class="cadence-bar" aria-hidden="true">
+              <span class="cadence-fill" [style.width.%]="s.completionPercent"></span>
+            </span>
+          </dd>
+        </div>
+      </dl>
+    }
+  </section>
+
+  <!-- Filter & Search Bar -->
+  <section class="roadmap-toolbar container" aria-label="Filter milestones">
+    @if (!store.loading() && !store.errorMessage()) {
+      <div class="toolbar-inner">
+        <div class="filter-bar" role="group" aria-label="Filter by project">
+          <button
+            id="roadmap-filter-all-btn"
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="store.selectedProject() === 'all'"
+            (click)="store.selectProject('all')"
+          >
+            All Projects ({{ store.items().length }})
+          </button>
+          @for (project of store.projects(); track project.slug) {
+            <button
+              [id]="'roadmap-filter-' + project.slug + '-btn'"
+              type="button"
+              class="filter-chip"
+              [class.is-selected]="store.selectedProject() === project.slug"
+              (click)="store.selectProject(project.slug)"
+            >
+              {{ project.name }} ({{ project.total_items }})
+            </button>
+          }
+        </div>
+
+        <div class="search-and-hints">
+          <div class="search-box">
+            <label for="roadmap-search-input" class="sr-only">Search milestones</label>
+            <input
+              #searchInput
+              id="roadmap-search-input"
+              type="search"
+              class="search-input"
+              placeholder="Search milestones, tags…"
+              [ngModel]="store.searchQuery()"
+              (ngModelChange)="store.setSearchQuery($event)"
+            />
+            @if (store.searchQuery()) {
+              <button
+                type="button"
+                class="search-clear"
+                aria-label="Clear search"
+                (click)="store.setSearchQuery('')"
+              >
+                ✕
+              </button>
+            } @else {
+              <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            }
+          </div>
+
+          <span class="shortcut-hint" aria-hidden="true">
+            <kbd>1</kbd> Board · <kbd>2</kbd> Roadmap
+            @if (store.studioMode()) {
+              · <kbd>N</kbd> New
+            }
+          </span>
+        </div>
+      </div>
+    }
+
+    @if (store.notice(); as n) {
+      <div class="flow-notice" [class.is-error]="n.tone === 'error'" role="status" aria-live="polite">
+        <span>{{ n.message }}</span>
+        <button
+          type="button"
+          class="notice-dismiss"
+          aria-label="Dismiss notification"
+          (click)="store.dismissNotice()"
+        >
+          ✕
+        </button>
+      </div>
+    }
+  </section>
+
+  <!-- Main Workspace -->
+  <section class="roadmap-workspace container-wide">
+    @if (store.errorMessage(); as error) {
+      <div class="error-banner" role="alert">
+        <div>
+          <p class="error-title">Roadmap backend unavailable</p>
+          <p class="error-copy">{{ error }}</p>
+        </div>
+        <button
+          id="roadmap-retry-btn"
+          type="button"
+          class="btn btn-secondary"
+          (click)="store.loadBoard()"
+        >
+          Retry
+        </button>
+      </div>
+    } @else if (store.loading()) {
+      <div class="roadmap-skeleton-grid" aria-label="Loading roadmap">
+        <div class="skeleton-block sk-col"></div>
+        <div class="skeleton-block sk-col"></div>
+        <div class="skeleton-block sk-col"></div>
+        <div class="skeleton-block sk-col"></div>
+      </div>
+    } @else {
+      @if (store.viewMode() === 'board') {
+        <app-roadmap-board
+          [columns]="store.columnsByStage()"
+          [allItems]="store.items()"
+          [projects]="store.projects()"
+          [projectMap]="store.projectMap()"
+          [studioMode]="store.studioMode()"
+          (itemMoved)="onBoardMove($event)"
+          (itemSelected)="openEditDrawer($event)"
+          (quickCreated)="onQuickCreate($event)"
+        />
+      } @else {
+        <app-roadmap-ledger
+          [groups]="store.projectGroups()"
+          [studioMode]="store.studioMode()"
+          (stageChanged)="onLedgerStageChange($event)"
+          (itemSelected)="openEditDrawer($event)"
+          (addForProject)="openCreateDrawer($event)"
+        />
+      }
+    }
+  </section>
+
+  <!-- Studio Slide-Over Milestone Editor -->
+  <app-roadmap-editor-drawer
+    [open]="drawerOpen()"
+    [item]="editingItem()"
+    [defaultProjectSlug]="drawerDefaultProject()"
+    [defaultStage]="drawerDefaultStage()"
+    [projects]="store.projects()"
+    [saving]="store.syncing()"
+    (closed)="closeDrawer()"
+    (saved)="onDrawerSave($event)"
+    (deleted)="onDrawerDelete($event)"
+  />
+</div>
