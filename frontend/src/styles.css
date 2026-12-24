@@ -33,6 +33,8 @@
   --status-live-ink: #166534;
   --status-progress-bg: #fef3e2;
   --status-progress-ink: #9a520c;
+  --status-designing-bg: #e7eff2;
+  --status-designing-ink: #1d4e60;
   --status-planned-bg: #ece9e3;
   --status-planned-ink: #57534e;
 
@@ -81,6 +83,8 @@
   --status-live-ink: #6ee7a8;
   --status-progress-bg: rgba(245, 158, 11, 0.16);
   --status-progress-ink: #fbbf24;
+  --status-designing-bg: rgba(103, 195, 217, 0.15);
+  --status-designing-ink: #7dd3e8;
   --status-planned-bg: rgba(168, 162, 158, 0.14);
   --status-planned-ink: #c7c1b8;
 
@@ -267,14 +271,21 @@ button {
   background-color: currentColor;
 }
 
-.status-badge[data-status='live'] {
+.status-badge[data-status='live'],
+.status-badge[data-status='shipped'] {
   background-color: var(--status-live-bg);
   color: var(--status-live-ink);
 }
 
-.status-badge[data-status='in_progress'] {
+.status-badge[data-status='in_progress'],
+.status-badge[data-status='building'] {
   background-color: var(--status-progress-bg);
   color: var(--status-progress-ink);
+}
+
+.status-badge[data-status='designing'] {
+  background-color: var(--status-designing-bg);
+  color: var(--status-designing-ink);
 }
 
 .status-badge[data-status='planned'] {

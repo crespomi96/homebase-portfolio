@@ -1,0 +1,251 @@
+<div
+  #boardRoot
+  class="kanban-board"
+  [class.is-studio]="studioMode()"
+  [class.is-dragging-active]="activeDrag()?.started"
+  role="region"
+  aria-label="Project flow Kanban board"
+>
+  @for (stage of stages; track stage) {
+    @let meta = stageMeta[stage];
+    @let renderItems = getVisibleItemsForRender(stage);
+    @let fullCount = getStageItems(stage).length;
+
+    <section
+      class="kanban-column"
+      [class.is-drop-target]="isColumnHighlighted(stage)"
+      [attr.data-drop-stage]="stage"
+      [attr.aria-labelledby]="'col-heading-' + stage"
+    >
+      <header class="column-header">
+        <div class="column-title-row">
+          <span class="status-badge" [attr.data-status]="stage">{{ meta.label }}</span>
+          <span class="column-count" [attr.aria-label]="fullCount + ' milestones'">
+            {{ fullCount < 10 ? '0' + fullCount : fullCount }}
+          </span>
+        </div>
+        <h2 [id]="'col-heading-' + stage" class="sr-only">{{ meta.label }}</h2>
+        <p class="column-desc">{{ meta.description }}</p>
+      </header>
+
+      <div class="column-lane">
+        @for (item of renderItems; track item.id; let idx = $index) {
+          @if (isDropSlotAt(stage, idx)) {
+            <div
+              class="drop-placeholder"
+              [style.height.px]="activeDrag()?.height ?? 128"
+              aria-hidden="true"
+            ></div>
+          }
+
+          <article
+            class="roadmap-card"
+            [class.is-editable]="studioMode()"
+            [class.is-settling]="settlingItemId() === item.id"
+            [attr.data-card-id]="item.id"
+            (pointerdown)="onCardPointerDown($event, item, false)"
+            (click)="studioMode() ? openEdit(item) : null"
+          >
+            <div class="card-top-row">
+              <span class="card-project">{{ projectNameFor(item.project_slug) }}</span>
+
+              <div class="card-top-right">
+                <span
+                  class="priority-dot"
+                  [attr.data-priority]="item.priority"
+                  [title]="'Priority: ' + priorityLabels[item.priority]"
+                >
+                  <span class="sr-only">{{ priorityLabels[item.priority] }} priority</span>
+                </span>
+
+                @if (studioMode()) {
+                  <button
+                    type="button"
+                    class="drag-grip"
+                    [attr.aria-label]="'Drag ' + item.title + ' to reorder or move stage'"
+                    title="Drag to move or reorder"
+                    (pointerdown)="onCardPointerDown($event, item, true)"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                      <circle cx="5.5" cy="4" r="1.2" fill="currentColor"></circle>
+                      <circle cx="10.5" cy="4" r="1.2" fill="currentColor"></circle>
+                      <circle cx="5.5" cy="8" r="1.2" fill="currentColor"></circle>
+                      <circle cx="10.5" cy="8" r="1.2" fill="currentColor"></circle>
+                      <circle cx="5.5" cy="12" r="1.2" fill="currentColor"></circle>
+                      <circle cx="10.5" cy="12" r="1.2" fill="currentColor"></circle>
+                    </svg>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <h3 class="card-title">{{ item.title }}</h3>
+
+            @if (item.summary) {
+              <p class="card-summary">{{ item.summary }}</p>
+            }
+
+            <div class="card-footer">
+              @if (item.tags.length > 0) {
+                <div class="card-tags">
+                  @for (tag of item.tags.slice(0, 3); track tag) {
+                    <span class="tech-pill card-tag">{{ tag }}</span>
+                  }
+                </div>
+              }
+
+              <span class="card-target">{{ item.target_label }}</span>
+            </div>
+
+            @if (studioMode()) {
+              <div class="card-studio-bar" (click)="$event.stopPropagation()">
+                <div class="stage-steppers">
+                  <button
+                    type="button"
+                    class="stepper-btn"
+                    [disabled]="!canMovePrev(item.stage)"
+                    [attr.aria-label]="'Move ' + item.title + ' to previous stage'"
+                    title="Previous stage"
+                    (click)="stepStage(item, -1, $event)"
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    class="stepper-btn"
+                    [disabled]="!canMoveNext(item.stage)"
+                    [attr.aria-label]="'Move ' + item.title + ' to next stage'"
+                    title="Next stage"
+                    (click)="stepStage(item, 1, $event)"
+                  >
+                    →
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  class="card-edit-btn"
+                  [attr.aria-label]="'Edit ' + item.title"
+                  (click)="openEdit(item, $event)"
+                >
+                  Edit
+                </button>
+              </div>
+            }
+          </article>
+        }
+
+        @if (isDropSlotAt(stage, renderItems.length)) {
+          <div
+            class="drop-placeholder"
+            [style.height.px]="activeDrag()?.height ?? 128"
+            aria-hidden="true"
+          ></div>
+        }
+
+        @if (renderItems.length === 0 && !isDropSlotAt(stage, 0)) {
+          <div class="column-empty">
+            <p>{{ meta.emptyHint }}</p>
+          </div>
+        }
+      </div>
+
+      @if (studioMode()) {
+        <div class="column-quick-add">
+          @if (quickAddStage() === stage) {
+            <form
+              class="quick-add-form"
+              (ngSubmit)="submitQuickAdd(stage)"
+              (keydown.escape)="cancelQuickAdd()"
+            >
+              <input
+                [id]="'quick-add-input-' + stage"
+                type="text"
+                class="quick-add-input"
+                name="quickTitle"
+                placeholder="Milestone title…"
+                [ngModel]="quickAddTitle()"
+                (ngModelChange)="quickAddTitle.set($event)"
+                maxlength="140"
+                required
+                autofocus
+              />
+              <div class="quick-add-controls">
+                <select
+                  [id]="'quick-add-project-' + stage"
+                  class="quick-add-select"
+                  name="quickProject"
+                  [ngModel]="quickAddProjectSlug()"
+                  (ngModelChange)="quickAddProjectSlug.set($event)"
+                  aria-label="Project"
+                >
+                  @for (project of projects(); track project.slug) {
+                    <option [value]="project.slug">{{ project.name }}</option>
+                  }
+                </select>
+                <div class="quick-add-buttons">
+                  <button
+                    type="button"
+                    class="quick-cancel-btn"
+                    (click)="cancelQuickAdd()"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    class="quick-save-btn"
+                    [disabled]="!quickAddTitle().trim()"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            </form>
+          } @else {
+            <button
+              [id]="'open-quick-add-' + stage"
+              type="button"
+              class="quick-add-trigger"
+              (click)="openQuickAdd(stage)"
+            >
+              <span>+</span>
+              <span>Add milestone</span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
+
+<!-- Floating tactile drag preview following pointer or touch smoothly -->
+@if (activeDrag(); as drag) {
+  @if (drag.started) {
+    <div
+      class="drag-floating-preview"
+      [style.width.px]="drag.width"
+      [style.transform]="'translate3d(' + drag.currentX + 'px, ' + drag.currentY + 'px, 0) rotate(1deg) scale(1.025)'"
+      aria-hidden="true"
+    >
+      <div class="card-top-row">
+        <span class="card-project">{{ projectNameFor(drag.item.project_slug) }}</span>
+        <span class="priority-dot" [attr.data-priority]="drag.item.priority"></span>
+      </div>
+      <h3 class="card-title">{{ drag.item.title }}</h3>
+      @if (drag.item.summary) {
+        <p class="card-summary">{{ drag.item.summary }}</p>
+      }
+      <div class="card-footer">
+        @if (drag.item.tags.length > 0) {
+          <div class="card-tags">
+            @for (tag of drag.item.tags.slice(0, 3); track tag) {
+              <span class="tech-pill card-tag">{{ tag }}</span>
+            }
+          </div>
+        }
+        <span class="card-target">{{ drag.item.target_label }}</span>
+      </div>
+    </div>
+  }
+}
