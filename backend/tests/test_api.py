@@ -21,16 +21,16 @@ def test_list_projects_returns_initial_catalog() -> None:
     assert payload["total"] == 2
     slugs = {item["slug"] for item in payload["items"]}
     assert slugs == {"job-application-tracker", "gig-tracker"}
-    assert "live" in payload["available_statuses"]
-    assert "in_progress" in payload["available_statuses"]
+    assert payload["available_statuses"] == ["live"]
 
 
 def test_list_projects_filters_by_status() -> None:
     response = client.get("/api/v1/projects", params={"status": "live"})
     assert response.status_code == 200
     payload = response.json()
-    assert payload["total"] == 1
-    assert payload["items"][0]["slug"] == "gig-tracker"
+    assert payload["total"] == 2
+    slugs = {item["slug"] for item in payload["items"]}
+    assert slugs == {"job-application-tracker", "gig-tracker"}
 
 
 def test_list_projects_filters_by_search_keyword() -> None:
