@@ -1,6 +1,6 @@
 {
-  "name": "Alex Rivera",
-  "monogram": "AR",
+  "name": "Michael Crespo",
+  "monogram": "MC",
   "headline": "Full-stack builder crafting practical software — one focused project at a time.",
   "location": "United States",
   "availability": "Building & open to new software engineering opportunities",
@@ -45,18 +45,18 @@
   "social_links": [
     {
       "label": "GitHub",
-      "url": "https://github.com/your-username",
-      "handle": "@your-username"
+      "url": "https://github.com/crespomi96",
+      "handle": "@crespomi96"
     },
     {
       "label": "LinkedIn",
-      "url": "https://linkedin.com/in/your-profile",
-      "handle": "in/your-profile"
+      "url": "https://www.linkedin.com/in/michael-crespo-981116208",
+      "handle": "in/michael-crespo-981116208"
     },
     {
       "label": "Email",
-      "url": "mailto:hello@example.com",
-      "handle": "hello@example.com"
+      "url": "mailto:michaelcrespo16@gmail.com",
+      "handle": "michaelcrespo16@gmail.com"
     }
   ]
 }

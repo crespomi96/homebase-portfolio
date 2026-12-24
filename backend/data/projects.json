@@ -4,9 +4,9 @@
     "name": "Job Application Tracker",
     "tagline": "Structured pipeline management for every stage of the job search.",
     "description": "A focused workspace to log applications, track interview stages, attach role notes, and surface follow-up reminders without drowning in sprawling spreadsheets.",
-    "status": "in_progress",
+    "status": "live",
     "category": "Productivity & Career",
-    "tech_stack": ["Angular", "TypeScript", "Firebase", "REST API"],
+    "tech_stack": ["Google sheets, Google Antigravity, Gmail"],
     "highlights": [
       "Stage-by-stage status pipeline from saved leads through final offers",
       "Company, role, compensation notes, and follow-up timeline tracking",
@@ -15,13 +15,8 @@
     "links": [
       {
         "label": "Open Live App",
-        "url": "https://job-tracker.example.com",
+        "url": "https://docs.google.com/spreadsheets/d/1_TDkY2vcjBLHB4AhCNXLjb-6PxO13hh2VD_vLrovGHY/edit?usp=drive_link",
         "kind": "live"
-      },
-      {
-        "label": "View Source",
-        "url": "https://github.com/your-username/job-application-tracker",
-        "kind": "source"
       }
     ],
     "featured": true,
@@ -35,7 +30,7 @@
     "description": "Built to simplify logging shifts, platform payouts, expenses, and hourly averages across multiple gig apps so true net earnings stay visible at a glance.",
     "status": "live",
     "category": "Personal Finance & Ops",
-    "tech_stack": ["Firebase", "TypeScript", "Firestore", "Responsive UI"],
+    "tech_stack": ["Google sheets, Google Antigravity"],
     "highlights": [
       "Unified shift and payout ledger across multiple gig platforms",
       "Expense and net hourly rate breakdowns per week and month",
@@ -44,13 +39,8 @@
     "links": [
       {
         "label": "Open Live App",
-        "url": "https://gig-tracker.example.com",
+        "url": "https://docs.google.com/spreadsheets/d/1auu55ywpW7moC_LHIrqo1-MEdFyTdw8swZOLbdlXAOg/edit?usp=drive_link",
         "kind": "live"
-      },
-      {
-        "label": "View Source",
-        "url": "https://github.com/your-username/gig-tracker",
-        "kind": "source"
       }
     ],
     "featured": true,
