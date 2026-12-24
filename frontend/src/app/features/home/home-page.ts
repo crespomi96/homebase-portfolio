@@ -9,7 +9,6 @@ type StatusFilter = 'all' | ProjectStatus;
 
 @Component({
   selector: 'app-home-page',
-  standalone: true,
   imports: [RouterLink, ProjectCard],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',
@@ -57,7 +56,7 @@ export class HomePage implements OnInit {
       },
       error: () => {
         this.errorMessage.set(
-          'Unable to reach the FastAPI backend right now. Make sure uvicorn is running on port 8000 and retry.',
+          "Couldn't load portfolio data right now. Please try again in a moment.",
         );
         this.loading.set(false);
       },
@@ -66,5 +65,9 @@ export class HomePage implements OnInit {
 
   protected selectStatus(status: StatusFilter): void {
     this.selectedStatus.set(status);
+  }
+
+  protected formatIndex(index: number): string {
+    return String(index + 1).padStart(2, '0');
   }
 }

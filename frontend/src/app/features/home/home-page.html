@@ -1,180 +1,174 @@
-<div class="home-page">
-  <!-- Executive Sunset-Ambient Hero -->
-  <section class="hero-banner" aria-labelledby="hero-heading">
-    <div class="hero-ambient" aria-hidden="true"></div>
+<section class="hero-banner" aria-labelledby="hero-heading">
+  <div class="hero-ambient" aria-hidden="true"></div>
 
-    <div class="container hero-inner">
-      @if (loading()) {
-        <div class="hero-skeleton">
-          <div class="skeleton-block skeleton-eyebrow"></div>
-          <div class="skeleton-block skeleton-title"></div>
-          <div class="skeleton-block skeleton-copy"></div>
-        </div>
-      } @else {
-        <div class="hero-content">
-          <span class="eyebrow">Developer Portfolio · {{ profile()?.name ?? 'Homebase' }}</span>
-          <h1 id="hero-heading" class="display-title hero-title">
-            {{
-              profile()?.headline ??
-                'Full-stack builder crafting practical software — one focused project at a time.'
-            }}
-          </h1>
-          <p class="hero-summary">
-            {{
-              profile()?.hero_summary ??
-                'A central homebase linking my active web applications and ongoing full-stack engineering work.'
-            }}
-          </p>
-
-          <div class="hero-actions">
-            <a id="hero-explore-projects-btn" href="#projects" class="btn btn-primary">
-              Explore Projects ↓
-            </a>
-            <a id="hero-about-btn" routerLink="/about" class="btn btn-secondary"> About Me </a>
-          </div>
-
-          @if (profile(); as p) {
-            <dl class="hero-facts" aria-label="Quick overview">
-              <div class="fact-item">
-                <dt>Active Projects</dt>
-                <dd>{{ projects().length }} Linked in Catalog</dd>
-              </div>
-              <div class="fact-item">
-                <dt>Core Stack</dt>
-                <dd>Angular 22 · FastAPI · Firebase</dd>
-              </div>
-              <div class="fact-item">
-                <dt>Availability</dt>
-                <dd>{{ p.availability }}</dd>
-              </div>
-            </dl>
-          }
-        </div>
-      }
-    </div>
-  </section>
-
-  <!-- Projects Hub -->
-  <section id="projects" class="projects-section container" aria-labelledby="projects-heading">
-    <div class="section-header">
-      <div class="section-title-group">
-        <span class="eyebrow">Selected Projects</span>
-        <h2 id="projects-heading" class="section-heading">Current Builds &amp; Live Tools</h2>
-        <p class="section-lead">
-          Each project is served dynamically from the FastAPI backend so new builds plug straight
-          into this catalog.
-        </p>
-      </div>
-
-      @if (!loading() && !errorMessage()) {
-        <div class="filter-bar" role="group" aria-label="Filter projects by status">
-          <button
-            id="filter-all-btn"
-            type="button"
-            class="filter-chip"
-            [class.is-selected]="selectedStatus() === 'all'"
-            (click)="selectStatus('all')"
-          >
-            All ({{ projects().length }})
-          </button>
-          @for (status of availableStatuses(); track status) {
-            <button
-              [id]="'filter-' + status + '-btn'"
-              type="button"
-              class="filter-chip"
-              [class.is-selected]="selectedStatus() === status"
-              (click)="selectStatus(status)"
-            >
-              {{ statusLabels[status] }}
-            </button>
-          }
-          <span class="filter-count" aria-live="polite">{{ projectCountLabel() }}</span>
-        </div>
-      }
-    </div>
-
-    @if (errorMessage(); as error) {
-      <div class="error-banner" role="alert">
-        <div>
-          <p class="error-title">Backend connection unavailable</p>
-          <p class="error-copy">{{ error }}</p>
-        </div>
-        <button
-          id="retry-load-btn"
-          type="button"
-          class="btn btn-secondary"
-          (click)="loadPortfolioData()"
-        >
-          Retry
-        </button>
-      </div>
-    } @else if (loading()) {
-      <div class="projects-grid">
-        <div class="skeleton-block skeleton-card"></div>
-        <div class="skeleton-block skeleton-card"></div>
-      </div>
-    } @else if (filteredProjects().length === 0) {
-      <div class="empty-state">
-        <p>No projects match the selected status filter yet.</p>
-        <button type="button" class="btn btn-secondary" (click)="selectStatus('all')">
-          Show all projects
-        </button>
+  <div class="container hero-inner">
+    @if (loading()) {
+      <div class="hero-skeleton">
+        <div class="skeleton-block skeleton-eyebrow"></div>
+        <div class="skeleton-block skeleton-title"></div>
+        <div class="skeleton-block skeleton-copy"></div>
       </div>
     } @else {
-      <div class="projects-grid">
-        @for (project of filteredProjects(); track project.slug) {
-          <app-project-card [project]="project" />
+      <div class="hero-content">
+        <span class="eyebrow">Developer Portfolio · {{ profile()?.name ?? 'Homebase' }}</span>
+        <h1 id="hero-heading" class="display-title hero-title">
+          {{
+            profile()?.headline ??
+              'Full-stack builder crafting practical software — one focused project at a time.'
+          }}
+        </h1>
+        <p class="hero-summary">
+          {{
+            profile()?.hero_summary ??
+              'A central homebase linking my active web applications and ongoing full-stack engineering work.'
+          }}
+        </p>
+
+        <div class="hero-actions">
+          <a id="hero-explore-projects-btn" href="#projects" class="btn btn-primary">
+            Explore Projects ↓
+          </a>
+          <a id="hero-about-btn" routerLink="/about" class="btn btn-secondary"> About Me </a>
+        </div>
+
+        @if (profile(); as p) {
+          <dl class="hero-facts" aria-label="Quick overview">
+            <div class="fact-item">
+              <dt>Active Projects</dt>
+              <dd>{{ projects().length }} Linked in Catalog</dd>
+            </div>
+            <div class="fact-item">
+              <dt>Core Stack</dt>
+              <dd>Angular · FastAPI · Firebase</dd>
+            </div>
+            <div class="fact-item">
+              <dt>Availability</dt>
+              <dd>{{ p.availability }}</dd>
+            </div>
+          </dl>
         }
       </div>
     }
+  </div>
+</section>
 
-    <!-- Expanding Homebase Strip -->
-    <aside class="roadmap-strip reveal-on-scroll" aria-label="Expanding portfolio catalog">
-      <div class="roadmap-text">
-        <span class="eyebrow">Extensible Architecture</span>
-        <h3 class="roadmap-title">Built to scale with future projects</h3>
-        <p class="roadmap-copy">
-          Job Application Tracker and Gig Tracker are just the beginning. Adding a new project takes
-          one JSON entry in <code>backend/data/projects.json</code>—or swapping the repository layer
-          to Cloud Firestore with zero frontend changes.
-        </p>
+<!-- Projects Hub -->
+<section id="projects" class="projects-section container" aria-labelledby="projects-heading">
+  <div class="section-header">
+    <div class="section-title-group">
+      <span class="eyebrow">Selected Projects</span>
+      <h2 id="projects-heading" class="section-heading">Current Builds &amp; Live Tools</h2>
+      <p class="section-lead">
+        Each project is served dynamically from the FastAPI backend so new builds plug straight into
+        this catalog.
+      </p>
+    </div>
+
+    @if (!loading() && !errorMessage()) {
+      <div class="filter-bar" role="group" aria-label="Filter projects by status">
+        <button
+          id="filter-all-btn"
+          type="button"
+          class="filter-chip"
+          [class.is-selected]="selectedStatus() === 'all'"
+          (click)="selectStatus('all')"
+        >
+          All ({{ projects().length }})
+        </button>
+        @for (status of availableStatuses(); track status) {
+          <button
+            [id]="'filter-' + status + '-btn'"
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="selectedStatus() === status"
+            (click)="selectStatus(status)"
+          >
+            {{ statusLabels[status] }}
+          </button>
+        }
+        <span class="filter-count" aria-live="polite">{{ projectCountLabel() }}</span>
       </div>
-      <a routerLink="/about" class="btn btn-secondary">Architecture &amp; Focus →</a>
-    </aside>
-  </section>
+    }
+  </div>
 
-  <!-- About Me Preview Strip -->
-  @if (profile(); as p) {
-    <section
-      class="about-preview container reveal-on-scroll"
-      aria-labelledby="about-preview-heading"
-    >
-      <div class="about-preview-card">
-        <div class="about-preview-copy">
-          <span class="eyebrow">About Me</span>
-          <h2 id="about-preview-heading" class="section-heading">
-            Building &amp; learning full-stack engineering
-          </h2>
-          @if (p.about_paragraphs.length > 0) {
-            <p class="preview-paragraph">{{ p.about_paragraphs[0] }}</p>
-          }
-          <a id="home-read-about-link" routerLink="/about" class="btn btn-primary">
-            Full About Me &amp; Skills
-          </a>
-        </div>
-
-        <div class="focus-preview-list">
-          @for (item of p.learning_focus; track item.topic; let i = $index) {
-            <div class="focus-preview-item">
-              <span class="focus-num">0{{ i + 1 }}</span>
-              <div>
-                <h3>{{ item.topic }}</h3>
-                <p>{{ item.description }}</p>
-              </div>
-            </div>
-          }
-        </div>
+  @if (errorMessage(); as error) {
+    <div class="error-banner" role="alert">
+      <div>
+        <p class="error-title">Backend connection unavailable</p>
+        <p class="error-copy">{{ error }}</p>
       </div>
-    </section>
+      <button
+        id="retry-load-btn"
+        type="button"
+        class="btn btn-secondary"
+        (click)="loadPortfolioData()"
+      >
+        Retry
+      </button>
+    </div>
+  } @else if (loading()) {
+    <div class="projects-grid">
+      <div class="skeleton-block skeleton-card"></div>
+      <div class="skeleton-block skeleton-card"></div>
+    </div>
+  } @else if (filteredProjects().length === 0) {
+    <div class="empty-state">
+      <p>No projects match the selected status filter yet.</p>
+      <button type="button" class="btn btn-secondary" (click)="selectStatus('all')">
+        Show all projects
+      </button>
+    </div>
+  } @else {
+    <div class="projects-grid">
+      @for (project of filteredProjects(); track project.slug) {
+        <app-project-card [project]="project" />
+      }
+    </div>
   }
-</div>
+
+  <!-- Expanding Homebase Strip -->
+  <aside class="roadmap-strip reveal-on-scroll" aria-label="Expanding portfolio catalog">
+    <div class="roadmap-text">
+      <span class="eyebrow">Extensible Architecture</span>
+      <h3 class="roadmap-title">Built to scale with future projects</h3>
+      <p class="roadmap-copy">
+        Job Application Tracker and Gig Tracker are just the beginning. Adding a new project takes
+        one JSON entry in <code>backend/data/projects.json</code>—or swapping the repository layer
+        to Cloud Firestore with zero frontend changes.
+      </p>
+    </div>
+    <a routerLink="/about" class="btn btn-secondary">Architecture &amp; Focus →</a>
+  </aside>
+</section>
+
+<!-- About Me Preview Strip -->
+@if (profile(); as p) {
+  <section class="about-preview container reveal-on-scroll" aria-labelledby="about-preview-heading">
+    <div class="about-preview-card">
+      <div class="about-preview-copy">
+        <span class="eyebrow">About Me</span>
+        <h2 id="about-preview-heading" class="section-heading">
+          Building &amp; learning full-stack engineering
+        </h2>
+        @if (p.about_paragraphs.length > 0) {
+          <p class="preview-paragraph">{{ p.about_paragraphs[0] }}</p>
+        }
+        <a id="home-read-about-link" routerLink="/about" class="btn btn-primary">
+          Full About Me &amp; Skills
+        </a>
+      </div>
+
+      <div class="focus-preview-list">
+        @for (item of p.learning_focus; track item.topic; let i = $index) {
+          <div class="focus-preview-item">
+            <span class="focus-num">{{ formatIndex(i) }}</span>
+            <div>
+              <h3>{{ item.topic }}</h3>
+              <p>{{ item.description }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+}

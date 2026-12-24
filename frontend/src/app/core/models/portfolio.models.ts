@@ -1,8 +1,4 @@
-/**
- * TypeScript contracts mirroring the FastAPI Pydantic v2 schemas.
- * Keeping frontend interfaces strictly aligned with backend schemas prevents
- * drift as new projects and profile sections are added.
- */
+// TypeScript interfaces matching backend/app/schemas/project.py and profile.py.
 
 export type ProjectStatus = 'live' | 'in_progress' | 'planned';
 export type ProjectLinkKind = 'live' | 'source' | 'docs';

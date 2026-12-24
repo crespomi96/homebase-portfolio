@@ -1,10 +1,11 @@
-/**
- * TypeScript contracts mirroring backend/app/schemas/roadmap.py.
- * Shared across the Kanban Board view, Editorial Roadmap Ledger, and Studio Editor.
- */
+// TypeScript interfaces matching backend/app/schemas/roadmap.py.
 
-export type RoadmapStage = 'planned' | 'designing' | 'building' | 'shipped';
-export type RoadmapPriority = 'high' | 'medium' | 'low';
+export const ROADMAP_STAGES = ['planned', 'designing', 'building', 'shipped'] as const;
+export type RoadmapStage = (typeof ROADMAP_STAGES)[number];
+
+export const ROADMAP_PRIORITIES = ['high', 'medium', 'low'] as const;
+export type RoadmapPriority = (typeof ROADMAP_PRIORITIES)[number];
+
 export type RoadmapViewMode = 'board' | 'ledger';
 
 export interface RoadmapItem {
@@ -20,25 +21,8 @@ export interface RoadmapItem {
   updated_at: string;
 }
 
-export interface RoadmapItemCreate {
-  title: string;
-  summary: string;
-  project_slug: string;
-  stage: RoadmapStage;
-  priority: RoadmapPriority;
-  tags: string[];
-  target_label: string;
-}
-
-export interface RoadmapItemUpdate {
-  title?: string;
-  summary?: string;
-  project_slug?: string;
-  stage?: RoadmapStage;
-  priority?: RoadmapPriority;
-  tags?: string[];
-  target_label?: string;
-}
+export type RoadmapItemCreate = Omit<RoadmapItem, 'id' | 'position' | 'updated_at'>;
+export type RoadmapItemUpdate = Partial<RoadmapItemCreate>;
 
 export interface RoadmapItemMove {
   stage: RoadmapStage;
@@ -71,13 +55,6 @@ export interface RoadmapStageMeta {
   description: string;
   emptyHint: string;
 }
-
-export const ROADMAP_STAGES: readonly RoadmapStage[] = [
-  'planned',
-  'designing',
-  'building',
-  'shipped',
-] as const;
 
 export const ROADMAP_STAGE_META: Record<RoadmapStage, RoadmapStageMeta> = {
   planned: {

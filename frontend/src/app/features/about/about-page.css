@@ -149,7 +149,7 @@
 .focus-card h3,
 .skill-group-card h3 {
   margin: 0 0 0.55rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.16rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -218,14 +218,17 @@
   gap: 1rem;
   max-width: 44rem;
 }
+
 .sk-eyebrow {
   height: 1rem;
   width: 8rem;
 }
+
 .sk-title {
   height: 3.5rem;
   width: 60%;
 }
+
 .sk-body {
   height: 12rem;
 }

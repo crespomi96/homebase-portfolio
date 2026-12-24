@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
@@ -9,26 +9,15 @@ import {
   RoadmapItemUpdate,
 } from '../models/roadmap.models';
 
-/**
- * Typed HTTP client for the FastAPI /api/v1/roadmap endpoints.
- */
+// Relative /api/v1/roadmap paths work with proxy.conf.json in dev and reverse proxies in prod.
+// Filtering happens client-side via Signals for instant response.
 @Injectable({ providedIn: 'root' })
 export class RoadmapApiService {
   private readonly http = inject(HttpClient);
   private readonly apiBase = '/api/v1/roadmap';
 
-  getBoard(filters?: {
-    project_slug?: string | null;
-    search?: string | null;
-  }): Observable<RoadmapBoardResponse> {
-    let params = new HttpParams();
-    if (filters?.project_slug && filters.project_slug !== 'all') {
-      params = params.set('project_slug', filters.project_slug);
-    }
-    if (filters?.search?.trim()) {
-      params = params.set('search', filters.search.trim());
-    }
-    return this.http.get<RoadmapBoardResponse>(this.apiBase, { params });
+  getBoard(): Observable<RoadmapBoardResponse> {
+    return this.http.get<RoadmapBoardResponse>(this.apiBase);
   }
 
   createItem(payload: RoadmapItemCreate): Observable<RoadmapItem> {

@@ -6,7 +6,6 @@ import { BrandLogo } from '../../shared/components/brand-logo/brand-logo';
 
 @Component({
   selector: 'app-about-page',
-  standalone: true,
   imports: [RouterLink, BrandLogo],
   templateUrl: './about-page.html',
   styleUrl: './about-page.css',
@@ -33,10 +32,14 @@ export class AboutPage implements OnInit {
       },
       error: () => {
         this.errorMessage.set(
-          'Unable to load About Me content from the FastAPI backend. Ensure uvicorn is running on port 8000.',
+          "Couldn't load profile details right now. Please try again in a moment.",
         );
         this.loading.set(false);
       },
     });
+  }
+
+  protected formatIndex(index: number): string {
+    return String(index + 1).padStart(2, '0');
   }
 }

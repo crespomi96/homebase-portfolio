@@ -1,6 +1,7 @@
-import { Component, OnChanges, SimpleChanges, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  ROADMAP_PRIORITIES,
   ROADMAP_PRIORITY_LABELS,
   ROADMAP_STAGES,
   ROADMAP_STAGE_META,
@@ -12,22 +13,17 @@ import {
   RoadmapStage,
 } from '../../../../core/models/roadmap.models';
 
-export interface DrawerSaveEvent {
-  mode: 'create' | 'edit';
-  itemId?: string;
-  createPayload?: RoadmapItemCreate;
-  updatePayload?: RoadmapItemUpdate;
-}
+export type DrawerSaveEvent =
+  | { mode: 'create'; payload: RoadmapItemCreate }
+  | { mode: 'edit'; itemId: string; payload: RoadmapItemUpdate };
 
 @Component({
   selector: 'app-roadmap-editor-drawer',
-  standalone: true,
   imports: [FormsModule],
   templateUrl: './roadmap-editor-drawer.html',
   styleUrl: './roadmap-editor-drawer.css',
 })
-export class RoadmapEditorDrawer implements OnChanges {
-  readonly open = input<boolean>(false);
+export class RoadmapEditorDrawer implements OnInit {
   readonly item = input<RoadmapItem | null>(null);
   readonly defaultProjectSlug = input<string | null>(null);
   readonly defaultStage = input<RoadmapStage>('planned');
@@ -40,8 +36,10 @@ export class RoadmapEditorDrawer implements OnChanges {
 
   protected readonly stages = ROADMAP_STAGES;
   protected readonly stageMeta = ROADMAP_STAGE_META;
-  protected readonly priorities: readonly RoadmapPriority[] = ['high', 'medium', 'low'];
+  protected readonly priorities = ROADMAP_PRIORITIES;
   protected readonly priorityLabels = ROADMAP_PRIORITY_LABELS;
+
+  protected readonly isEditMode = computed(() => this.item() !== null);
 
   protected readonly title = signal('');
   protected readonly summary = signal('');
@@ -52,21 +50,11 @@ export class RoadmapEditorDrawer implements OnChanges {
   protected readonly tagsText = signal('');
   protected readonly confirmDelete = signal(false);
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (
-      changes['open'] ||
-      changes['item'] ||
-      changes['defaultProjectSlug'] ||
-      changes['defaultStage']
-    ) {
-      if (this.open()) {
-        this.hydrateForm();
-      }
-    }
-  }
-
-  protected isEditMode(): boolean {
-    return this.item() !== null;
+  // RoadmapPage mounts this drawer inside @if (drawerOpen()), so each open gets a
+  // fresh component instance and ngOnInit() safely seeds the form once without
+  // clobbering in-progress edits on unrelated signal updates.
+  ngOnInit(): void {
+    this.hydrateForm();
   }
 
   protected submit(): void {
@@ -81,34 +69,21 @@ export class RoadmapEditorDrawer implements OnChanges {
       .filter(Boolean)
       .slice(0, 8);
 
+    const payload: RoadmapItemCreate = {
+      title: cleanTitle,
+      summary: this.summary().trim(),
+      project_slug: this.projectSlug(),
+      stage: this.stage(),
+      priority: this.priority(),
+      tags: parsedTags,
+      target_label: this.targetLabel().trim() || 'Next Up',
+    };
+
     const existing = this.item();
     if (existing) {
-      this.saved.emit({
-        mode: 'edit',
-        itemId: existing.id,
-        updatePayload: {
-          title: cleanTitle,
-          summary: this.summary().trim(),
-          project_slug: this.projectSlug(),
-          stage: this.stage(),
-          priority: this.priority(),
-          tags: parsedTags,
-          target_label: this.targetLabel().trim() || 'Next Up',
-        },
-      });
+      this.saved.emit({ mode: 'edit', itemId: existing.id, payload });
     } else {
-      this.saved.emit({
-        mode: 'create',
-        createPayload: {
-          title: cleanTitle,
-          summary: this.summary().trim(),
-          project_slug: this.projectSlug(),
-          stage: this.stage(),
-          priority: this.priority(),
-          tags: parsedTags,
-          target_label: this.targetLabel().trim() || 'Next Up',
-        },
-      });
+      this.saved.emit({ mode: 'create', payload });
     }
   }
 
