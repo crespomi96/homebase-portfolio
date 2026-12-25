@@ -20,6 +20,7 @@ _IN_FLIGHT_STAGES = frozenset({"designing", "building"})
 
 _BUILTIN_PROJECT_META: dict[str, tuple[str, str, str]] = {
     "homebase-portfolio": ("Homebase Portfolio", "Portfolio & Lab", "in_progress"),
+    "ticketing-system": ("Ticketing System", "ITSM & Operations", "planned"),
 }
 
 
@@ -209,9 +210,10 @@ class RoadmapService:
             for project in catalog_projects
         }
 
+        item_slugs = {item.project_slug for item in all_items}
         ordered_slugs: list[str] = [project.slug for project in catalog_projects]
         for slug, meta in _BUILTIN_PROJECT_META.items():
-            if slug not in project_map:
+            if slug not in project_map and (slug == "homebase-portfolio" or slug in item_slugs):
                 project_map[slug] = meta
                 ordered_slugs.append(slug)
 

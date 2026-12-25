@@ -14,7 +14,7 @@
         <h1 id="hero-heading" class="display-title hero-title">
           {{
             profile()?.headline ??
-              'Full-stack builder crafting practical software — one focused project at a time.'
+              'Software developer building practical tools and full-stack web apps.'
           }}
         </h1>
         <p class="hero-summary">
@@ -133,7 +133,7 @@
       <h3 class="roadmap-title">Built to scale with future projects</h3>
       <p class="roadmap-copy">
         Job Application Tracker and Gig Tracker are just the beginning. Adding a new project takes
-        one JSON entry in <code>backend/data/projects.json</code>—or swapping the repository layer
+        one JSON entry in <code>backend/data/projects.json</code>, or swapping the repository layer
         to Cloud Firestore with zero frontend changes.
       </p>
     </div>
@@ -159,11 +159,11 @@
       </div>
 
       <div class="focus-preview-list">
-        @for (item of p.learning_focus; track item.topic; let i = $index) {
+        @for (item of p.learning_focus.slice(0, 3); track item.title; let i = $index) {
           <div class="focus-preview-item">
             <span class="focus-num">{{ formatIndex(i) }}</span>
             <div>
-              <h3>{{ item.topic }}</h3>
+              <h3>{{ item.title }}</h3>
               <p>{{ item.description }}</p>
             </div>
           </div>

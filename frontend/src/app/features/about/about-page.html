@@ -63,10 +63,10 @@
       <span class="eyebrow">Engineering Focus</span>
       <h2 id="focus-heading" class="section-heading">Current Learning Focus</h2>
       <div class="focus-grid">
-        @for (item of p.learning_focus; track item.topic; let idx = $index) {
+        @for (item of p.learning_focus; track item.title; let idx = $index) {
           <article class="focus-card">
             <span class="focus-index">{{ formatIndex(idx) }}</span>
-            <h3>{{ item.topic }}</h3>
+            <h3>{{ item.title }}</h3>
             <p>{{ item.description }}</p>
           </article>
         }

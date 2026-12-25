@@ -14,9 +14,8 @@ from app.services.roadmap_service import RoadmapService, get_roadmap_service
 
 SAMPLE_PROFILE = {
     "name": "Test Builder",
-    "monogram": "TB",
     "headline": "Software developer building test fixtures.",
-    "location": "United States",
+    "location": "Raleigh, NC",
     "availability": "Open to opportunities",
     "hero_summary": "Isolated fixture profile for API behavior tests.",
     "about_paragraphs": [
@@ -24,8 +23,8 @@ SAMPLE_PROFILE = {
         "Second paragraph for profile contract verification.",
     ],
     "learning_focus": [
-        {"topic": "Frontend", "description": "Signals and clean CSS tokens."},
-        {"topic": "Backend", "description": "FastAPI and Pydantic validation."},
+        {"title": "Frontend", "description": "Signals and clean CSS tokens."},
+        {"title": "Backend", "description": "FastAPI and Pydantic validation."},
     ],
     "skill_groups": [
         {"title": "Frontend", "items": ["Angular", "TypeScript"]},
@@ -49,7 +48,6 @@ SAMPLE_PROJECTS = [
         "links": [{"label": "Live", "url": "https://example.com/alpha", "kind": "live"}],
         "featured": True,
         "thumbnail_url": None,
-        "updated_label": "Active",
     },
     {
         "slug": "beta-ledger",
@@ -63,7 +61,6 @@ SAMPLE_PROJECTS = [
         "links": [],
         "featured": False,
         "thumbnail_url": None,
-        "updated_label": "In Progress",
     },
 ]
 

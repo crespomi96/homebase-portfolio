@@ -21,7 +21,6 @@ export interface Project {
   links: ProjectLink[];
   featured: boolean;
   thumbnail_url: string | null;
-  updated_label: string;
 }
 
 export interface ProjectListResponse {
@@ -36,7 +35,7 @@ export interface SkillGroup {
 }
 
 export interface LearningFocus {
-  topic: string;
+  title: string;
   description: string;
 }
 
@@ -48,7 +47,6 @@ export interface SocialLink {
 
 export interface Profile {
   name: string;
-  monogram: string;
   headline: string;
   location: string;
   availability: string;

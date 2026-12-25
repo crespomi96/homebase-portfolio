@@ -7,9 +7,8 @@ import { AboutPage } from './about-page';
 
 const MOCK_PROFILE: Profile = {
   name: 'Michael Crespo',
-  monogram: 'MC',
   headline: 'Software developer building practical tools and full-stack web apps.',
-  location: 'United States',
+  location: 'Raleigh, NC',
   availability: 'Open to opportunities',
   hero_summary: 'Welcome to my homebase portfolio.',
   about_paragraphs: [
@@ -17,8 +16,8 @@ const MOCK_PROFILE: Profile = {
     'This portfolio pairs an Angular frontend with a Python FastAPI backend.',
   ],
   learning_focus: [
-    { topic: 'Modern Angular', description: 'Signals, reactive state, and component design.' },
-    { topic: 'FastAPI Services', description: 'Pydantic validation and repository protocols.' },
+    { title: 'Modern Angular', description: 'Signals, reactive state, and component design.' },
+    { title: 'FastAPI Services', description: 'Pydantic validation and repository protocols.' },
   ],
   skill_groups: [
     { title: 'Frontend', items: ['Angular', 'TypeScript', 'CSS'] },

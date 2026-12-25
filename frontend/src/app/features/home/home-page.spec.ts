@@ -7,13 +7,20 @@ import { HomePage } from './home-page';
 
 const MOCK_PROFILE: Profile = {
   name: 'Michael Crespo',
-  monogram: 'MC',
-  headline: 'Full-stack builder crafting practical software.',
-  location: 'United States',
+  headline: 'Software developer building practical tools and full-stack web apps.',
+  location: 'Raleigh, NC',
   availability: 'Open to opportunities',
   hero_summary: 'Welcome to my homebase portfolio.',
   about_paragraphs: ['Building practical apps with Angular and FastAPI.'],
-  learning_focus: [{ topic: 'Angular', description: 'Signals and standalone architecture.' }],
+  learning_focus: [
+    { title: 'Full-Stack Web Engineering', description: 'Angular and FastAPI architecture.' },
+    {
+      title: 'ServiceNow-Style Ticketing Systems',
+      description: 'IT workflow and status tracking.',
+    },
+    { title: 'Project Management', description: 'Scoped iterations and delegation.' },
+    { title: 'Cloud & Deployment Readiness', description: 'Cloud Run and Firestore.' },
+  ],
   skill_groups: [{ title: 'Frontend', items: ['Angular', 'TypeScript'] }],
   social_links: [{ label: 'GitHub', url: 'https://github.com/example', handle: '@example' }],
 };
@@ -31,10 +38,9 @@ const MOCK_PROJECTS: ProjectListResponse = {
       category: 'Career',
       tech_stack: ['Angular', 'Firebase'],
       highlights: ['Stage pipeline'],
-      links: [{ label: 'Live App', url: 'https://job-tracker.example.com', kind: 'live' }],
+      links: [{ label: 'Open Live Tracker', url: 'https://job-tracker.example.com', kind: 'live' }],
       featured: true,
       thumbnail_url: '/images/job-tracker-card.jpg',
-      updated_label: 'Active Build',
     },
     {
       slug: 'gig-tracker',
@@ -45,10 +51,9 @@ const MOCK_PROJECTS: ProjectListResponse = {
       category: 'Finance',
       tech_stack: ['Firebase', 'TypeScript'],
       highlights: ['Shift ledger'],
-      links: [{ label: 'Live App', url: 'https://gig-tracker.example.com', kind: 'live' }],
+      links: [{ label: 'Open Live Tracker', url: 'https://gig-tracker.example.com', kind: 'live' }],
       featured: true,
       thumbnail_url: '/images/gig-tracker-card.jpg',
-      updated_label: 'Launched',
     },
   ],
 };
@@ -66,7 +71,7 @@ describe('HomePage', () => {
     }).compileComponents();
   });
 
-  it('renders both projects from the API and filters by status', async () => {
+  it('renders both projects from the API, caps learning focus preview to 3, and filters by status', async () => {
     const fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -76,6 +81,12 @@ describe('HomePage', () => {
     expect(host.querySelectorAll('app-project-card').length).toBe(2);
     expect(host.textContent).toContain('Job Application Tracker');
     expect(host.textContent).toContain('Gig Tracker');
+
+    const focusPreviewItems = host.querySelectorAll('.focus-preview-item');
+    expect(focusPreviewItems.length).toBe(3);
+    expect(host.textContent).toContain('Full-Stack Web Engineering');
+    expect(host.textContent).toContain('Project Management');
+    expect(host.textContent).not.toContain('Cloud & Deployment Readiness');
 
     const liveFilterBtn = host.querySelector('#filter-live-btn') as HTMLButtonElement;
     liveFilterBtn.click();
