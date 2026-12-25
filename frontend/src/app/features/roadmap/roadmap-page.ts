@@ -1,12 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  HostListener,
-  OnInit,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RoadmapItem, RoadmapItemCreate, RoadmapStage } from '../../core/models/roadmap.models';
 import { BoardMoveEvent, RoadmapBoard } from './components/roadmap-board/roadmap-board';
@@ -19,11 +11,13 @@ import { RoadmapStore } from './roadmap.store';
 
 @Component({
   selector: 'app-roadmap-page',
-  standalone: true,
   imports: [FormsModule, RoadmapBoard, RoadmapLedger, RoadmapEditorDrawer],
   providers: [RoadmapStore],
   templateUrl: './roadmap-page.html',
   styleUrl: './roadmap-page.css',
+  host: {
+    '(window:keydown)': 'handleKeydown($event)',
+  },
 })
 export class RoadmapPage implements OnInit {
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
@@ -38,7 +32,6 @@ export class RoadmapPage implements OnInit {
     this.store.loadBoard();
   }
 
-  @HostListener('window:keydown', ['$event'])
   protected handleKeydown(event: KeyboardEvent): void {
     if (event.metaKey || event.ctrlKey || event.altKey) {
       return;
@@ -111,10 +104,10 @@ export class RoadmapPage implements OnInit {
   }
 
   protected onDrawerSave(event: DrawerSaveEvent): void {
-    if (event.mode === 'create' && event.createPayload) {
-      this.store.createItem(event.createPayload, () => this.closeDrawer());
-    } else if (event.mode === 'edit' && event.itemId && event.updatePayload) {
-      this.store.updateItem(event.itemId, event.updatePayload, () => this.closeDrawer());
+    if (event.mode === 'create') {
+      this.store.createItem(event.payload, () => this.closeDrawer());
+    } else {
+      this.store.updateItem(event.itemId, event.payload, () => this.closeDrawer());
     }
   }
 

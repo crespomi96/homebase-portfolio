@@ -6,15 +6,15 @@ import { PortfolioApiService } from '../../core/services/portfolio-api.service';
 import { HomePage } from './home-page';
 
 const MOCK_PROFILE: Profile = {
-  name: 'Alex Rivera',
-  monogram: 'AR',
+  name: 'Michael Crespo',
+  monogram: 'MC',
   headline: 'Full-stack builder crafting practical software.',
   location: 'United States',
   availability: 'Open to opportunities',
   hero_summary: 'Welcome to my homebase portfolio.',
   about_paragraphs: ['Building practical apps with Angular and FastAPI.'],
   learning_focus: [{ topic: 'Angular', description: 'Signals and standalone architecture.' }],
-  skill_groups: [{ title: 'Frontend', items: ['Angular 22', 'TypeScript'] }],
+  skill_groups: [{ title: 'Frontend', items: ['Angular', 'TypeScript'] }],
   social_links: [{ label: 'GitHub', url: 'https://github.com/example', handle: '@example' }],
 };
 

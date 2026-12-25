@@ -1,5 +1,3 @@
-"""FastAPI application factory for the Homebase Portfolio backend."""
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1 import health, profile, projects, roadmap
@@ -7,15 +5,14 @@ from app.core.config import get_settings
 
 
 def create_app() -> FastAPI:
-    """Assemble and configure the FastAPI application instance."""
     settings = get_settings()
 
     application = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
         description=(
-            "Layered Python FastAPI backend powering the Homebase Portfolio. "
-            "Serves the dynamic project catalog, About Me profile, and Roadmap flow hub."
+            "FastAPI backend for the Homebase Portfolio. "
+            "Serves the project catalog, About Me profile, and Roadmap endpoints."
         ),
     )
 

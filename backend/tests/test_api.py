@@ -1,60 +1,72 @@
-"""Integration tests for the Homebase Portfolio FastAPI endpoints."""
-
 from fastapi.testclient import TestClient
-from app.main import app
+from app.core.config import BACKEND_ROOT
+from app.repositories.json_repository import (
+    JsonProfileRepository,
+    JsonProjectRepository,
+    JsonRoadmapRepository,
+)
 
-client = TestClient(app)
 
-
-def test_health_endpoint() -> None:
-    response = client.get("/api/v1/health")
+def test_health_endpoint(api_client: TestClient) -> None:
+    response = api_client.get("/api/v1/health")
     assert response.status_code == 200
     payload = response.json()
     assert payload["status"] == "ok"
     assert payload["service"] == "Homebase Portfolio API"
 
 
-def test_list_projects_returns_initial_catalog() -> None:
-    response = client.get("/api/v1/projects")
+def test_list_projects_returns_sorted_catalog(api_client: TestClient) -> None:
+    response = api_client.get("/api/v1/projects")
     assert response.status_code == 200
     payload = response.json()
     assert payload["total"] == 2
-    slugs = {item["slug"] for item in payload["items"]}
-    assert slugs == {"job-application-tracker", "gig-tracker"}
-    assert payload["available_statuses"] == ["live"]
+    assert [item["slug"] for item in payload["items"]] == ["alpha-tracker", "beta-ledger"]
+    assert payload["available_statuses"] == ["live", "in_progress"]
 
 
-def test_list_projects_filters_by_status() -> None:
-    response = client.get("/api/v1/projects", params={"status": "live"})
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["total"] == 2
-    slugs = {item["slug"] for item in payload["items"]}
-    assert slugs == {"job-application-tracker", "gig-tracker"}
-
-
-def test_list_projects_filters_by_search_keyword() -> None:
-    response = client.get("/api/v1/projects", params={"search": "interview"})
+def test_list_projects_filters_by_status(api_client: TestClient) -> None:
+    response = api_client.get("/api/v1/projects", params={"status": "live"})
     assert response.status_code == 200
     payload = response.json()
     assert payload["total"] == 1
-    assert payload["items"][0]["slug"] == "job-application-tracker"
+    assert payload["items"][0]["slug"] == "alpha-tracker"
 
 
-def test_get_project_by_slug_success_and_not_found() -> None:
-    ok_response = client.get("/api/v1/projects/job-application-tracker")
+def test_list_projects_filters_by_search_keyword(api_client: TestClient) -> None:
+    response = api_client.get("/api/v1/projects", params={"search": "interview"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["total"] == 1
+    assert payload["items"][0]["slug"] == "alpha-tracker"
+
+
+def test_get_project_by_slug_success_and_not_found(api_client: TestClient) -> None:
+    ok_response = api_client.get("/api/v1/projects/alpha-tracker")
     assert ok_response.status_code == 200
-    assert ok_response.json()["name"] == "Job Application Tracker"
+    assert ok_response.json()["name"] == "Alpha Tracker"
 
-    missing_response = client.get("/api/v1/projects/non-existent-project")
+    missing_response = api_client.get("/api/v1/projects/non-existent-project")
     assert missing_response.status_code == 404
 
 
-def test_get_profile_returns_about_metadata() -> None:
-    response = client.get("/api/v1/profile")
+def test_get_profile_returns_about_metadata(api_client: TestClient) -> None:
+    response = api_client.get("/api/v1/profile")
     assert response.status_code == 200
     payload = response.json()
-    assert payload["name"]
+    assert payload["name"] == "Test Builder"
     assert len(payload["about_paragraphs"]) >= 2
     assert len(payload["learning_focus"]) >= 2
     assert len(payload["skill_groups"]) >= 2
+
+
+def test_live_data_files_match_schemas() -> None:
+    """Smoke-test the real backend/data/*.json files against the Pydantic schemas."""
+    data_dir = BACKEND_ROOT / "data"
+    profile = JsonProfileRepository(data_dir / "profile.json").get_profile()
+    projects = JsonProjectRepository(data_dir / "projects.json").list_all()
+    roadmap = JsonRoadmapRepository(data_dir / "roadmap.json").list_all()
+
+    assert profile.name
+    assert len(projects) >= 1
+    assert all(len(project.tech_stack) >= 1 for project in projects)
+    assert len(roadmap) >= 1

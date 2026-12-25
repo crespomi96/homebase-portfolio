@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import {
   ROADMAP_STAGES,
   ROADMAP_STAGE_META,
@@ -24,17 +24,18 @@ export interface RoadmapNotice {
 const STUDIO_STORAGE_KEY = 'homebase-roadmap-studio';
 
 /**
- * Reactive Angular Signal store powering both the Kanban Board and Editorial
- * Roadmap Ledger views from a single hydrated source of truth with optimistic
- * drag-and-drop updates and automatic rollback on API failure.
+ * Signal store shared by the Kanban Board and grouped list view.
+ * Holds the hydrated roadmap items and supports optimistic drag/delete updates
+ * that roll back cleanly if the backend request fails.
  */
 @Injectable()
 export class RoadmapStore {
   private readonly api = inject(RoadmapApiService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly projectCatalog = signal<RoadmapProjectSummary[]>([]);
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly items = signal<RoadmapItem[]>([]);
-  readonly projects = signal<RoadmapProjectSummary[]>([]);
   readonly loading = signal(true);
   readonly syncing = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -45,6 +46,28 @@ export class RoadmapStore {
   readonly selectedProject = signal<string>('all');
   readonly searchQuery = signal<string>('');
 
+  // Derived from projectCatalog + items so any optimistic update or rollback on
+  // items() automatically recalculates per-project counts and progress without
+  // keeping a second mutable signal in sync.
+  readonly projects = computed<RoadmapProjectSummary[]>(() => {
+    const allItems = this.items();
+    return this.projectCatalog().map((project) => {
+      const projectItems = allItems.filter((item) => item.project_slug === project.slug);
+      const total = projectItems.length;
+      const shipped = projectItems.filter((item) => item.stage === 'shipped').length;
+      const inFlight = projectItems.filter(
+        (item) => item.stage === 'designing' || item.stage === 'building',
+      ).length;
+      return {
+        ...project,
+        total_items: total,
+        shipped_items: shipped,
+        in_flight_items: inFlight,
+        progress_percent: total > 0 ? Math.round((shipped / total) * 100) : 0,
+      };
+    });
+  });
+
   readonly projectMap = computed(() => {
     const map = new Map<string, RoadmapProjectSummary>();
     for (const project of this.projects()) {
@@ -52,6 +75,10 @@ export class RoadmapStore {
     }
     return map;
   });
+
+  readonly hasActiveFilters = computed(
+    () => this.selectedProject() !== 'all' || this.searchQuery().trim().length > 0,
+  );
 
   readonly filteredItems = computed(() => {
     const projectSlug = this.selectedProject();
@@ -76,21 +103,7 @@ export class RoadmapStore {
     });
   });
 
-  readonly columnsByStage = computed(() => {
-    const grouped: Record<RoadmapStage, RoadmapItem[]> = {
-      planned: [],
-      designing: [],
-      building: [],
-      shipped: [],
-    };
-    for (const item of this.filteredItems()) {
-      grouped[item.stage].push(item);
-    }
-    for (const stage of ROADMAP_STAGES) {
-      grouped[stage].sort((a, b) => a.position - b.position);
-    }
-    return grouped;
-  });
+  readonly columnsByStage = computed(() => this.groupByStage(this.filteredItems()));
 
   readonly projectGroups = computed<RoadmapProjectGroup[]>(() => {
     const selected = this.selectedProject();
@@ -120,11 +133,14 @@ export class RoadmapStore {
     const inFlight = list.filter(
       (item) => item.stage === 'designing' || item.stage === 'building',
     ).length;
-    const planned = list.filter((item) => item.stage === 'planned').length;
     const completionPercent = total > 0 ? Math.round((shipped / total) * 100) : 0;
 
-    return { total, shipped, inFlight, planned, completionPercent };
+    return { total, shipped, inFlight, completionPercent };
   });
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.dismissNotice());
+  }
 
   loadBoard(): void {
     this.loading.set(true);
@@ -132,14 +148,12 @@ export class RoadmapStore {
 
     this.api.getBoard().subscribe({
       next: (board) => {
+        this.projectCatalog.set(board.projects);
         this.items.set(board.items);
-        this.projects.set(board.projects);
         this.loading.set(false);
       },
       error: () => {
-        this.errorMessage.set(
-          'Unable to reach the FastAPI roadmap endpoint. Make sure uvicorn is running on port 8000 and retry.',
-        );
+        this.errorMessage.set("Couldn't load the roadmap right now. Please try again in a moment.");
         this.loading.set(false);
       },
     });
@@ -159,8 +173,8 @@ export class RoadmapStore {
     }
     this.showNotice(
       next
-        ? 'Studio Edit enabled — drag cards, reorder milestones, or add items.'
-        : 'Preview Mode enabled — clean build-in-public roadmap view.',
+        ? 'Edit Mode enabled — drag cards, reorder milestones, or add items.'
+        : 'View Only enabled — read-only roadmap view.',
       'info',
     );
   }
@@ -178,9 +192,13 @@ export class RoadmapStore {
     this.searchQuery.set('');
   }
 
+  /**
+   * Optimistically reorders the card in local state so drops feel instant, then
+   * persists to the API. If the request fails, we restore the pre-move snapshot
+   * (and computed project rollups automatically snap back with it).
+   */
   moveItem(itemId: string, targetStage: RoadmapStage, targetPosition: number): void {
     const previousItems = this.items();
-    const previousProjects = this.projects();
     const moving = previousItems.find((item) => item.id === itemId);
     if (!moving) {
       return;
@@ -192,15 +210,14 @@ export class RoadmapStore {
     }
 
     this.items.set(updatedItems);
-    this.projects.set(this.recomputeProjectSummaries(previousProjects, updatedItems));
     this.syncing.set(true);
 
     const stageChanged = moving.stage !== targetStage;
 
     this.api.moveItem(itemId, { stage: targetStage, position: targetPosition }).subscribe({
       next: (board) => {
+        this.projectCatalog.set(board.projects);
         this.items.set(board.items);
-        this.projects.set(board.projects);
         this.syncing.set(false);
         if (stageChanged) {
           this.showNotice(
@@ -211,7 +228,6 @@ export class RoadmapStore {
       },
       error: () => {
         this.items.set(previousItems);
-        this.projects.set(previousProjects);
         this.syncing.set(false);
         this.showNotice('Could not save that move — restored previous board order.', 'error');
       },
@@ -222,9 +238,7 @@ export class RoadmapStore {
     this.syncing.set(true);
     this.api.createItem(payload).subscribe({
       next: (created) => {
-        const nextItems = [...this.items(), created];
-        this.items.set(nextItems);
-        this.projects.set(this.recomputeProjectSummaries(this.projects(), nextItems));
+        this.items.set([...this.items(), created]);
         this.syncing.set(false);
         this.showNotice(
           `Added "${created.title}" to ${ROADMAP_STAGE_META[created.stage].label}.`,
@@ -234,17 +248,13 @@ export class RoadmapStore {
       },
       error: () => {
         this.syncing.set(false);
-        this.showNotice(
-          'Unable to create milestone. Check that the API server is running.',
-          'error',
-        );
+        this.showNotice("Couldn't save the new milestone. Please try again.", 'error');
       },
     });
   }
 
   updateItem(itemId: string, payload: RoadmapItemUpdate, onDone?: () => void): void {
     const previousItems = this.items();
-    const previousProjects = this.projects();
     this.syncing.set(true);
 
     this.api.updateItem(itemId, payload).subscribe({
@@ -253,23 +263,24 @@ export class RoadmapStore {
           previousItems.map((item) => (item.id === itemId ? updated : item)),
         );
         this.items.set(nextItems);
-        this.projects.set(this.recomputeProjectSummaries(previousProjects, nextItems));
         this.syncing.set(false);
         this.showNotice(`Saved changes to "${updated.title}".`, 'info');
         onDone?.();
       },
       error: () => {
         this.items.set(previousItems);
-        this.projects.set(previousProjects);
         this.syncing.set(false);
-        this.showNotice('Unable to save milestone edits.', 'error');
+        this.showNotice("Couldn't save milestone edits.", 'error');
       },
     });
   }
 
+  /**
+   * Optimistically removes the item and re-indexes remaining positions, restoring
+   * the snapshot if the DELETE request fails.
+   */
   deleteItem(itemId: string, onDone?: () => void): void {
     const previousItems = this.items();
-    const previousProjects = this.projects();
     const target = previousItems.find((item) => item.id === itemId);
     if (!target) {
       return;
@@ -279,7 +290,6 @@ export class RoadmapStore {
       previousItems.filter((item) => item.id !== itemId),
     );
     this.items.set(remaining);
-    this.projects.set(this.recomputeProjectSummaries(previousProjects, remaining));
     this.syncing.set(true);
 
     this.api.deleteItem(itemId).subscribe({
@@ -290,9 +300,8 @@ export class RoadmapStore {
       },
       error: () => {
         this.items.set(previousItems);
-        this.projects.set(previousProjects);
         this.syncing.set(false);
-        this.showNotice('Unable to delete milestone — restored item.', 'error');
+        this.showNotice('Could not delete milestone — restored item.', 'error');
       },
     });
   }
@@ -316,6 +325,27 @@ export class RoadmapStore {
     }, 3600);
   }
 
+  private groupByStage(
+    items: RoadmapItem[],
+    excludeId?: string,
+  ): Record<RoadmapStage, RoadmapItem[]> {
+    const grouped: Record<RoadmapStage, RoadmapItem[]> = {
+      planned: [],
+      designing: [],
+      building: [],
+      shipped: [],
+    };
+    for (const item of items) {
+      if (item.id !== excludeId) {
+        grouped[item.stage].push(item);
+      }
+    }
+    for (const stage of ROADMAP_STAGES) {
+      grouped[stage].sort((a, b) => a.position - b.position);
+    }
+    return grouped;
+  }
+
   private applyLocalMove(
     sourceItems: RoadmapItem[],
     itemId: string,
@@ -327,19 +357,7 @@ export class RoadmapStore {
       return sourceItems;
     }
 
-    const buckets: Record<RoadmapStage, RoadmapItem[]> = {
-      planned: [],
-      designing: [],
-      building: [],
-      shipped: [],
-    };
-
-    for (const stage of ROADMAP_STAGES) {
-      buckets[stage] = sourceItems
-        .filter((item) => item.stage === stage && item.id !== itemId)
-        .sort((a, b) => a.position - b.position);
-    }
-
+    const buckets = this.groupByStage(sourceItems, itemId);
     const dest = buckets[targetStage];
     const clampedIndex = Math.max(0, Math.min(targetPosition, dest.length));
     dest.splice(clampedIndex, 0, {
@@ -359,37 +377,14 @@ export class RoadmapStore {
   }
 
   private normalizeLocalPositions(items: RoadmapItem[]): RoadmapItem[] {
+    const buckets = this.groupByStage(items);
     const normalized: RoadmapItem[] = [];
     for (const stage of ROADMAP_STAGES) {
-      const stageItems = items
-        .filter((item) => item.stage === stage)
-        .sort((a, b) => a.position - b.position);
-      stageItems.forEach((item, index) => {
+      buckets[stage].forEach((item, index) => {
         normalized.push({ ...item, position: index });
       });
     }
     return normalized;
-  }
-
-  private recomputeProjectSummaries(
-    projects: RoadmapProjectSummary[],
-    items: RoadmapItem[],
-  ): RoadmapProjectSummary[] {
-    return projects.map((project) => {
-      const projectItems = items.filter((item) => item.project_slug === project.slug);
-      const total = projectItems.length;
-      const shipped = projectItems.filter((item) => item.stage === 'shipped').length;
-      const inFlight = projectItems.filter(
-        (item) => item.stage === 'designing' || item.stage === 'building',
-      ).length;
-      return {
-        ...project,
-        total_items: total,
-        shipped_items: shipped,
-        in_flight_items: inFlight,
-        progress_percent: total > 0 ? Math.round((shipped / total) * 100) : 0,
-      };
-    });
   }
 
   private areOrdersIdentical(a: RoadmapItem[], b: RoadmapItem[]): boolean {

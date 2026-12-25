@@ -1,5 +1,5 @@
 <div class="roadmap-page">
-  <!-- Editorial Header & Mode Controls -->
+  <!-- Header & Mode Controls -->
   <section class="roadmap-header container" aria-labelledby="roadmap-heading">
     <div class="header-top-row">
       <div class="header-copy">
@@ -8,8 +8,8 @@
           Project Flow &amp; Milestones
         </h1>
         <p class="roadmap-lead">
-          Live delivery flow across active Homebase builds—switch between the tactile Kanban board
-          and the editorial roadmap ledger, or toggle Studio Edit to drag and update milestones.
+          Track progress across active projects. Switch between the Kanban board and grouped list
+          view, or turn on Edit Mode to drag cards and update milestones.
         </p>
       </div>
 
@@ -48,7 +48,7 @@
           (click)="store.toggleStudioMode()"
         >
           <span class="studio-dot" aria-hidden="true"></span>
-          <span>{{ store.studioMode() ? 'Studio Edit' : 'Preview Mode' }}</span>
+          <span>{{ store.studioMode() ? 'Edit Mode' : 'View Only' }}</span>
         </button>
 
         @if (store.studioMode()) {
@@ -64,7 +64,7 @@
       </div>
     </div>
 
-    <!-- Editorial Flow Pulse Strip -->
+    <!-- Summary Metrics Strip -->
     @if (!store.loading() && !store.errorMessage()) {
       @let s = store.stats();
       <dl class="flow-facts" aria-label="Roadmap summary metrics">
@@ -84,9 +84,9 @@
           <dt>Delivery Cadence</dt>
           <dd class="cadence-value">
             <span>{{ s.completionPercent }}% Complete</span>
-            <span class="cadence-bar" aria-hidden="true">
-              <span class="cadence-fill" [style.width.%]="s.completionPercent"></span>
-            </span>
+            <div class="progress-track cadence-track" aria-hidden="true">
+              <div class="progress-fill" [style.width.%]="s.completionPercent"></div>
+            </div>
           </dd>
         </div>
       </dl>
@@ -116,6 +116,16 @@
               (click)="store.selectProject(project.slug)"
             >
               {{ project.name }} ({{ project.total_items }})
+            </button>
+          }
+          @if (store.hasActiveFilters()) {
+            <button
+              id="roadmap-reset-filters-btn"
+              type="button"
+              class="reset-filters-btn"
+              (click)="store.clearFilters()"
+            >
+              Reset filters
             </button>
           }
         </div>
@@ -181,7 +191,7 @@
     @if (store.errorMessage(); as error) {
       <div class="error-banner" role="alert">
         <div>
-          <p class="error-title">Roadmap backend unavailable</p>
+          <p class="error-title">Roadmap unavailable</p>
           <p class="error-copy">{{ error }}</p>
         </div>
         <button
@@ -199,6 +209,24 @@
         <div class="skeleton-block sk-col"></div>
         <div class="skeleton-block sk-col"></div>
         <div class="skeleton-block sk-col"></div>
+      </div>
+    } @else if (store.searchQuery().trim() && store.filteredItems().length === 0) {
+      <div class="empty-state" role="status">
+        <div>
+          <p class="error-title">No matching milestones</p>
+          <p class="error-copy">
+            No milestones match "{{ store.searchQuery().trim() }}". Try a different term or reset
+            your filters.
+          </p>
+        </div>
+        <button
+          id="roadmap-empty-reset-btn"
+          type="button"
+          class="btn btn-secondary"
+          (click)="store.clearFilters()"
+        >
+          Reset filters
+        </button>
       </div>
     } @else {
       @if (store.viewMode() === 'board') {
@@ -224,16 +252,17 @@
     }
   </section>
 
-  <!-- Studio Slide-Over Milestone Editor -->
-  <app-roadmap-editor-drawer
-    [open]="drawerOpen()"
-    [item]="editingItem()"
-    [defaultProjectSlug]="drawerDefaultProject()"
-    [defaultStage]="drawerDefaultStage()"
-    [projects]="store.projects()"
-    [saving]="store.syncing()"
-    (closed)="closeDrawer()"
-    (saved)="onDrawerSave($event)"
-    (deleted)="onDrawerDelete($event)"
-  />
+  <!-- Slide-Over Milestone Editor -->
+  @if (drawerOpen()) {
+    <app-roadmap-editor-drawer
+      [item]="editingItem()"
+      [defaultProjectSlug]="drawerDefaultProject()"
+      [defaultStage]="drawerDefaultStage()"
+      [projects]="store.projects()"
+      [saving]="store.syncing()"
+      (closed)="closeDrawer()"
+      (saved)="onDrawerSave($event)"
+      (deleted)="onDrawerDelete($event)"
+    />
+  }
 </div>

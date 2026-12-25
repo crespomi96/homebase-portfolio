@@ -1,10 +1,12 @@
 <div class="about-page container">
   @if (errorMessage(); as error) {
-    <section class="about-error" role="alert">
-      <h1 class="display-title about-title">About Me</h1>
-      <p>{{ error }}</p>
+    <div class="error-banner" role="alert">
+      <div>
+        <p class="error-title">Profile unavailable</p>
+        <p class="error-copy">{{ error }}</p>
+      </div>
       <button type="button" class="btn btn-secondary" (click)="loadProfile()">Retry</button>
-    </section>
+    </div>
   } @else if (loading()) {
     <section class="about-skeleton">
       <div class="skeleton-block sk-eyebrow"></div>
@@ -14,7 +16,7 @@
   } @else if (profile(); as p) {
     <!-- Intro -->
     <section class="about-hero" aria-labelledby="about-heading">
-      <div class="about-intro-main">
+      <div>
         <span class="eyebrow">About Me</span>
         <h1 id="about-heading" class="display-title about-title">Hi, I'm {{ p.name }}.</h1>
         <p class="about-lead">{{ p.headline }}</p>
@@ -43,7 +45,7 @@
           </div>
           <div>
             <dt>Portfolio Architecture</dt>
-            <dd>Angular 22 SPA + Python FastAPI REST API</dd>
+            <dd>Angular + Python FastAPI</dd>
           </div>
           <div>
             <dt>Prior Experience</dt>
@@ -63,7 +65,7 @@
       <div class="focus-grid">
         @for (item of p.learning_focus; track item.topic; let idx = $index) {
           <article class="focus-card">
-            <span class="focus-index">0{{ idx + 1 }}</span>
+            <span class="focus-index">{{ formatIndex(idx) }}</span>
             <h3>{{ item.topic }}</h3>
             <p>{{ item.description }}</p>
           </article>
@@ -90,14 +92,9 @@
     </section>
 
     <!-- Connect -->
-    <section
-      class="about-section connect-section reveal-on-scroll"
-      aria-labelledby="connect-heading"
-    >
-      <div class="connect-header">
-        <span class="eyebrow">Get In Touch</span>
-        <h2 id="connect-heading" class="section-heading">Connect &amp; Follow Along</h2>
-      </div>
+    <section class="about-section reveal-on-scroll" aria-labelledby="connect-heading">
+      <span class="eyebrow">Get In Touch</span>
+      <h2 id="connect-heading" class="section-heading">Connect &amp; Follow Along</h2>
       <div class="social-grid">
         @for (link of p.social_links; track link.label) {
           <a

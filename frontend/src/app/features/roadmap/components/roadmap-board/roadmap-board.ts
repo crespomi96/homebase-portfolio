@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, OnDestroy, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -6,9 +7,11 @@ import {
   ROADMAP_STAGE_META,
   RoadmapItem,
   RoadmapItemCreate,
+  RoadmapPriority,
   RoadmapProjectSummary,
   RoadmapStage,
 } from '../../../../core/models/roadmap.models';
+import { animateFlip, captureCardRects } from './roadmap-flip';
 
 export interface BoardMoveEvent {
   itemId: string;
@@ -37,12 +40,10 @@ interface DropTargetState {
 }
 
 const DRAG_THRESHOLD_PX = 6;
-const SPRING_CURVE = 'cubic-bezier(0.22, 1.24, 0.36, 1)';
 
 @Component({
   selector: 'app-roadmap-board',
-  standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, NgTemplateOutlet],
   templateUrl: './roadmap-board.html',
   styleUrl: './roadmap-board.css',
 })
@@ -61,7 +62,6 @@ export class RoadmapBoard implements OnDestroy {
 
   protected readonly stages = ROADMAP_STAGES;
   protected readonly stageMeta = ROADMAP_STAGE_META;
-  protected readonly priorityLabels = ROADMAP_PRIORITY_LABELS;
 
   protected readonly activeDrag = signal<ActiveDragState | null>(null);
   protected readonly dropTarget = signal<DropTargetState | null>(null);
@@ -101,6 +101,10 @@ export class RoadmapBoard implements OnDestroy {
     return this.projectMap().get(slug)?.name ?? slug;
   }
 
+  protected priorityLabel(priority: RoadmapPriority): string {
+    return ROADMAP_PRIORITY_LABELS[priority];
+  }
+
   protected isDropSlotAt(stage: RoadmapStage, index: number): boolean {
     const drag = this.activeDrag();
     const target = this.dropTarget();
@@ -129,13 +133,14 @@ export class RoadmapBoard implements OnDestroy {
       return;
     }
     const destCount = this.allItems().filter((entry) => entry.stage === nextStage).length;
-    this.animateFlipAround(() => {
-      this.itemMoved.emit({
-        itemId: item.id,
-        stage: nextStage,
-        position: destCount,
-      });
+    const root = this.boardRoot()?.nativeElement;
+    const beforeRects = captureCardRects(root);
+    this.itemMoved.emit({
+      itemId: item.id,
+      stage: nextStage,
+      position: destCount,
     });
+    animateFlip(root, beforeRects);
   }
 
   protected openEdit(item: RoadmapItem, event?: MouseEvent): void {
@@ -159,8 +164,9 @@ export class RoadmapBoard implements OnDestroy {
       return;
     }
 
-    // On touchscreens, only initiate immediate drag from the dedicated touch-action:none grip
-    // so vertical page scrolling over card bodies stays natural and effortless.
+    // On touchscreens, only start dragging from the .drag-grip button (which has
+    // `touch-action: none` in CSS). That way swiping over a card body still scrolls
+    // the page naturally instead of accidentally picking up the card.
     if (event.pointerType === 'touch' && !fromGrip) {
       return;
     }
@@ -173,11 +179,6 @@ export class RoadmapBoard implements OnDestroy {
     }
 
     const rect = cardEl.getBoundingClientRect();
-    const stageItems = this.getStageItems(item.stage);
-    const initialIndex = Math.max(
-      0,
-      stageItems.findIndex((entry) => entry.id === item.id),
-    );
 
     if (fromGrip) {
       event.preventDefault();
@@ -200,7 +201,7 @@ export class RoadmapBoard implements OnDestroy {
     });
 
     if (fromGrip) {
-      this.dropTarget.set({ stage: item.stage, index: initialIndex });
+      this.dropTarget.set({ stage: item.stage, index: this.stageIndexOf(item.stage, item.id) });
     }
 
     this.attachGlobalListeners();
@@ -209,8 +210,7 @@ export class RoadmapBoard implements OnDestroy {
   protected openQuickAdd(stage: RoadmapStage): void {
     this.quickAddStage.set(stage);
     this.quickAddTitle.set('');
-    const defaultSlug = this.projects()[0]?.slug ?? 'homebase-portfolio';
-    this.quickAddProjectSlug.set(defaultSlug);
+    this.quickAddProjectSlug.set(this.defaultProjectSlug());
   }
 
   protected cancelQuickAdd(): void {
@@ -223,13 +223,11 @@ export class RoadmapBoard implements OnDestroy {
     if (!title) {
       return;
     }
-    const projectSlug =
-      this.quickAddProjectSlug() || this.projects()[0]?.slug || 'homebase-portfolio';
 
     this.quickCreated.emit({
       title,
       summary: '',
-      project_slug: projectSlug,
+      project_slug: this.quickAddProjectSlug() || this.defaultProjectSlug(),
       stage,
       priority: 'medium',
       tags: [],
@@ -238,6 +236,17 @@ export class RoadmapBoard implements OnDestroy {
 
     this.quickAddTitle.set('');
     this.quickAddStage.set(null);
+  }
+
+  private stageIndexOf(stage: RoadmapStage, itemId: string): number {
+    return Math.max(
+      0,
+      this.getStageItems(stage).findIndex((entry) => entry.id === itemId),
+    );
+  }
+
+  private defaultProjectSlug(): string {
+    return this.projects()[0]?.slug ?? 'homebase-portfolio';
   }
 
   private handlePointerMove(event: PointerEvent): void {
@@ -260,12 +269,10 @@ export class RoadmapBoard implements OnDestroy {
     const nextY = event.clientY - drag.offsetY;
 
     if (!drag.started) {
-      const stageItems = this.getStageItems(drag.sourceStage);
-      const initialIndex = Math.max(
-        0,
-        stageItems.findIndex((entry) => entry.id === drag.item.id),
-      );
-      this.dropTarget.set({ stage: drag.sourceStage, index: initialIndex });
+      this.dropTarget.set({
+        stage: drag.sourceStage,
+        index: this.stageIndexOf(drag.sourceStage, drag.item.id),
+      });
     }
 
     this.activeDrag.set({
@@ -297,8 +304,9 @@ export class RoadmapBoard implements OnDestroy {
     const releaseX = drag.currentX;
     const releaseY = drag.currentY;
     const draggedId = drag.item.id;
+    const root = this.boardRoot()?.nativeElement;
 
-    const beforeRects = this.captureCardRects();
+    const beforeRects = captureCardRects(root);
     this.activeDrag.set(null);
     this.dropTarget.set(null);
 
@@ -311,7 +319,15 @@ export class RoadmapBoard implements OnDestroy {
         position: serverPosition,
       });
 
-      this.playSpringSettle(beforeRects, draggedId, releaseX, releaseY);
+      this.settlingItemId.set(draggedId);
+      if (this.settleTimer) {
+        clearTimeout(this.settleTimer);
+      }
+      this.settleTimer = setTimeout(() => {
+        this.settlingItemId.set(null);
+      }, 420);
+
+      animateFlip(root, beforeRects, { id: draggedId, x: releaseX, y: releaseY });
     }
   }
 
@@ -370,15 +386,17 @@ export class RoadmapBoard implements OnDestroy {
 
     const prev = this.dropTarget();
     if (!prev || prev.stage !== stage || prev.index !== nextIndex) {
-      const beforeRects = this.captureCardRects();
+      const beforeRects = captureCardRects(root);
       this.dropTarget.set({ stage, index: nextIndex });
-      this.playFlipFromSnapshot(beforeRects);
+      animateFlip(root, beforeRects);
     }
   }
 
   /**
-   * Translates a visible drop index (which may be filtered by project/search)
-   * into the exact 0-based position within the full unfiltered stage bucket.
+   * Maps a drop index in the currently visible (possibly filtered) column back
+   * to its true 0-based index in the full unfiltered stage list. When a filter
+   * hides cards between visible neighbors, we look up the card sitting right
+   * after the drop slot and insert just before its index in `allItems()`.
    */
   private resolveUnfilteredPosition(
     draggedId: string,
@@ -401,138 +419,6 @@ export class RoadmapBoard implements OnDestroy {
     const anchorItem = visibleWithoutDragged[visibleIndex];
     const fullIndex = fullWithoutDragged.findIndex((item) => item.id === anchorItem.id);
     return fullIndex >= 0 ? fullIndex : fullWithoutDragged.length;
-  }
-
-  private captureCardRects(): Map<string, DOMRect> {
-    const rects = new Map<string, DOMRect>();
-    const root = this.boardRoot()?.nativeElement;
-    if (!root) {
-      return rects;
-    }
-    const cards = root.querySelectorAll<HTMLElement>('[data-card-id]');
-    cards.forEach((card) => {
-      const id = card.dataset['cardId'];
-      if (id) {
-        rects.set(id, card.getBoundingClientRect());
-      }
-    });
-    return rects;
-  }
-
-  private animateFlipAround(mutate: () => void): void {
-    const beforeRects = this.captureCardRects();
-    mutate();
-    this.playFlipFromSnapshot(beforeRects);
-  }
-
-  private playFlipFromSnapshot(beforeRects: Map<string, DOMRect>): void {
-    if (this.prefersReducedMotion()) {
-      return;
-    }
-    requestAnimationFrame(() => {
-      const root = this.boardRoot()?.nativeElement;
-      if (!root) {
-        return;
-      }
-      const cards = root.querySelectorAll<HTMLElement>('[data-card-id]');
-      cards.forEach((card) => {
-        const id = card.dataset['cardId'];
-        if (!id) {
-          return;
-        }
-        const prevRect = beforeRects.get(id);
-        if (!prevRect) {
-          return;
-        }
-        const nextRect = card.getBoundingClientRect();
-        const deltaX = prevRect.left - nextRect.left;
-        const deltaY = prevRect.top - nextRect.top;
-        if (Math.abs(deltaX) < 1 && Math.abs(deltaY) < 1) {
-          return;
-        }
-
-        card.style.transition = 'none';
-        card.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0)`;
-        card.getBoundingClientRect(); // Force reflow before animating back.
-        card.style.transition = `transform 320ms ${SPRING_CURVE}`;
-        card.style.transform = 'translate3d(0, 0, 0)';
-
-        const clearStyles = () => {
-          card.style.transition = '';
-          card.style.transform = '';
-          card.removeEventListener('transitionend', clearStyles);
-        };
-        card.addEventListener('transitionend', clearStyles);
-      });
-    });
-  }
-
-  private playSpringSettle(
-    beforeRects: Map<string, DOMRect>,
-    droppedId: string,
-    releaseX: number,
-    releaseY: number,
-  ): void {
-    if (this.prefersReducedMotion()) {
-      return;
-    }
-
-    this.settlingItemId.set(droppedId);
-    if (this.settleTimer) {
-      clearTimeout(this.settleTimer);
-    }
-    this.settleTimer = setTimeout(() => {
-      this.settlingItemId.set(null);
-    }, 420);
-
-    requestAnimationFrame(() => {
-      const root = this.boardRoot()?.nativeElement;
-      if (!root) {
-        return;
-      }
-
-      const cards = root.querySelectorAll<HTMLElement>('[data-card-id]');
-      cards.forEach((card) => {
-        const id = card.dataset['cardId'];
-        if (!id) {
-          return;
-        }
-        const nextRect = card.getBoundingClientRect();
-
-        let deltaX = 0;
-        let deltaY = 0;
-
-        if (id === droppedId) {
-          deltaX = releaseX - nextRect.left;
-          deltaY = releaseY - nextRect.top;
-        } else {
-          const prevRect = beforeRects.get(id);
-          if (!prevRect) {
-            return;
-          }
-          deltaX = prevRect.left - nextRect.left;
-          deltaY = prevRect.top - nextRect.top;
-        }
-
-        if (Math.abs(deltaX) < 1 && Math.abs(deltaY) < 1) {
-          return;
-        }
-
-        const scaleStart = id === droppedId ? ' scale(1.02)' : '';
-        card.style.transition = 'none';
-        card.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0)${scaleStart}`;
-        card.getBoundingClientRect();
-        card.style.transition = `transform 380ms ${SPRING_CURVE}`;
-        card.style.transform = 'translate3d(0, 0, 0) scale(1)';
-
-        const cleanup = () => {
-          card.style.transition = '';
-          card.style.transform = '';
-          card.removeEventListener('transitionend', cleanup);
-        };
-        card.addEventListener('transitionend', cleanup);
-      });
-    });
   }
 
   private maybeAutoScroll(clientX: number, clientY: number): void {
@@ -566,13 +452,5 @@ export class RoadmapBoard implements OnDestroy {
     window.removeEventListener('pointermove', this.boundPointerMove);
     window.removeEventListener('pointerup', this.boundPointerUp);
     window.removeEventListener('pointercancel', this.boundPointerCancel);
-  }
-
-  private prefersReducedMotion(): boolean {
-    return (
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
   }
 }

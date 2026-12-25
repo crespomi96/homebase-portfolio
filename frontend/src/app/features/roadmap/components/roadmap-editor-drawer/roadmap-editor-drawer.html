@@ -1,166 +1,158 @@
-@if (open()) {
-  <div class="drawer-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
+<div class="drawer-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
 
-  <aside
-    class="drawer-panel"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="drawer-heading"
-    (keydown.escape)="closed.emit()"
-  >
-    <header class="drawer-header">
-      <div>
-        <span class="eyebrow">{{ isEditMode() ? 'Edit Milestone' : 'New Milestone' }}</span>
-        <h2 id="drawer-heading" class="drawer-title">
-          {{ isEditMode() ? 'Refine Flow Item' : 'Add to Roadmap' }}
-        </h2>
-      </div>
-      <button
-        id="drawer-close-btn"
-        type="button"
-        class="drawer-close"
-        aria-label="Close milestone editor"
-        (click)="closed.emit()"
-      >
-        ✕
-      </button>
-    </header>
+<aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-heading">
+  <header class="drawer-header">
+    <div>
+      <span class="eyebrow">{{ isEditMode() ? 'Edit Milestone' : 'New Milestone' }}</span>
+      <h2 id="drawer-heading" class="drawer-title">
+        {{ isEditMode() ? 'Edit Milestone' : 'Add Milestone' }}
+      </h2>
+    </div>
+    <button
+      id="drawer-close-btn"
+      type="button"
+      class="drawer-close"
+      aria-label="Close milestone editor"
+      (click)="closed.emit()"
+    >
+      ✕
+    </button>
+  </header>
 
-    <form class="drawer-form" (ngSubmit)="submit()">
+  <form class="drawer-form" (ngSubmit)="submit()">
+    <label class="field-group">
+      <span class="field-label">Title</span>
+      <input
+        id="editor-title-input"
+        type="text"
+        name="title"
+        class="field-input"
+        placeholder="e.g. Export quarterly earnings CSV"
+        maxlength="140"
+        required
+        [ngModel]="title()"
+        (ngModelChange)="title.set($event)"
+      />
+    </label>
+
+    <div class="field-row">
       <label class="field-group">
-        <span class="field-label">Title</span>
-        <input
-          id="editor-title-input"
-          type="text"
-          name="title"
+        <span class="field-label">Project</span>
+        <select
+          id="editor-project-select"
+          name="project"
           class="field-input"
-          placeholder="e.g. Export quarterly earnings CSV"
-          maxlength="140"
-          required
-          [ngModel]="title()"
-          (ngModelChange)="title.set($event)"
+          [ngModel]="projectSlug()"
+          (ngModelChange)="projectSlug.set($event)"
+        >
+          @for (project of projects(); track project.slug) {
+            <option [value]="project.slug">{{ project.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field-group">
+        <span class="field-label">Stage</span>
+        <select
+          id="editor-stage-select"
+          name="stage"
+          class="field-input"
+          [ngModel]="stage()"
+          (ngModelChange)="stage.set($event)"
+        >
+          @for (stageKey of stages; track stageKey) {
+            <option [value]="stageKey">{{ stageMeta[stageKey].label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">Priority</span>
+      <div class="priority-segment" role="group" aria-label="Select priority">
+        @for (level of priorities; track level) {
+          <button
+            type="button"
+            class="priority-option"
+            [class.is-active]="priority() === level"
+            (click)="priority.set(level)"
+          >
+            {{ priorityLabels[level] }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <label class="field-group">
+      <span class="field-label">Summary &amp; Scope Notes</span>
+      <textarea
+        id="editor-summary-input"
+        name="summary"
+        rows="4"
+        class="field-input field-textarea"
+        placeholder="Concise scope, goal, or key deliverable details…"
+        maxlength="500"
+        [ngModel]="summary()"
+        (ngModelChange)="summary.set($event)"
+      ></textarea>
+    </label>
+
+    <div class="field-row">
+      <label class="field-group">
+        <span class="field-label">Target Label</span>
+        <input
+          id="editor-target-input"
+          type="text"
+          name="targetLabel"
+          class="field-input"
+          placeholder="e.g. Active Sprint, v1.2"
+          maxlength="40"
+          [ngModel]="targetLabel()"
+          (ngModelChange)="targetLabel.set($event)"
         />
       </label>
 
-      <div class="field-row">
-        <label class="field-group">
-          <span class="field-label">Project</span>
-          <select
-            id="editor-project-select"
-            name="project"
-            class="field-input"
-            [ngModel]="projectSlug()"
-            (ngModelChange)="projectSlug.set($event)"
-          >
-            @for (project of projects(); track project.slug) {
-              <option [value]="project.slug">{{ project.name }}</option>
-            }
-          </select>
-        </label>
-
-        <label class="field-group">
-          <span class="field-label">Stage</span>
-          <select
-            id="editor-stage-select"
-            name="stage"
-            class="field-input"
-            [ngModel]="stage()"
-            (ngModelChange)="stage.set($event)"
-          >
-            @for (stageKey of stages; track stageKey) {
-              <option [value]="stageKey">{{ stageMeta[stageKey].label }}</option>
-            }
-          </select>
-        </label>
-      </div>
-
-      <div class="field-group">
-        <span class="field-label">Priority</span>
-        <div class="priority-segment" role="group" aria-label="Select priority">
-          @for (level of priorities; track level) {
-            <button
-              type="button"
-              class="priority-option"
-              [class.is-active]="priority() === level"
-              (click)="priority.set(level)"
-            >
-              {{ priorityLabels[level] }}
-            </button>
-          }
-        </div>
-      </div>
-
       <label class="field-group">
-        <span class="field-label">Summary &amp; Scope Notes</span>
-        <textarea
-          id="editor-summary-input"
-          name="summary"
-          rows="4"
-          class="field-input field-textarea"
-          placeholder="Concise scope, goal, or key deliverable details…"
-          maxlength="500"
-          [ngModel]="summary()"
-          (ngModelChange)="summary.set($event)"
-        ></textarea>
+        <span class="field-label">Tags (comma-separated)</span>
+        <input
+          id="editor-tags-input"
+          type="text"
+          name="tags"
+          class="field-input"
+          placeholder="Angular, FastAPI, UX"
+          [ngModel]="tagsText()"
+          (ngModelChange)="tagsText.set($event)"
+        />
       </label>
+    </div>
 
-      <div class="field-row">
-        <label class="field-group">
-          <span class="field-label">Target Label</span>
-          <input
-            id="editor-target-input"
-            type="text"
-            name="targetLabel"
-            class="field-input"
-            placeholder="e.g. Active Sprint, v1.2"
-            maxlength="40"
-            [ngModel]="targetLabel()"
-            (ngModelChange)="targetLabel.set($event)"
-          />
-        </label>
+    <footer class="drawer-footer">
+      @if (isEditMode()) {
+        <button
+          id="editor-delete-btn"
+          type="button"
+          class="delete-btn"
+          [class.is-confirming]="confirmDelete()"
+          [disabled]="saving()"
+          (click)="handleDelete()"
+        >
+          {{ confirmDelete() ? 'Confirm Delete' : 'Delete' }}
+        </button>
+      }
 
-        <label class="field-group">
-          <span class="field-label">Tags (comma-separated)</span>
-          <input
-            id="editor-tags-input"
-            type="text"
-            name="tags"
-            class="field-input"
-            placeholder="Angular, FastAPI, UX"
-            [ngModel]="tagsText()"
-            (ngModelChange)="tagsText.set($event)"
-          />
-        </label>
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-secondary drawer-btn" (click)="closed.emit()">
+          Cancel
+        </button>
+        <button
+          id="editor-save-btn"
+          type="submit"
+          class="btn btn-primary drawer-btn"
+          [disabled]="saving() || !title().trim()"
+        >
+          {{ isEditMode() ? 'Save Changes' : 'Create Milestone' }}
+        </button>
       </div>
-
-      <footer class="drawer-footer">
-        @if (isEditMode()) {
-          <button
-            id="editor-delete-btn"
-            type="button"
-            class="delete-btn"
-            [class.is-confirming]="confirmDelete()"
-            [disabled]="saving()"
-            (click)="handleDelete()"
-          >
-            {{ confirmDelete() ? 'Confirm Delete' : 'Delete' }}
-          </button>
-        }
-
-        <div class="drawer-actions">
-          <button type="button" class="btn btn-secondary drawer-btn" (click)="closed.emit()">
-            Cancel
-          </button>
-          <button
-            id="editor-save-btn"
-            type="submit"
-            class="btn btn-primary drawer-btn"
-            [disabled]="saving() || !title().trim()"
-          >
-            {{ isEditMode() ? 'Save Changes' : 'Create Milestone' }}
-          </button>
-        </div>
-      </footer>
-    </form>
-  </aside>
-}
+    </footer>
+  </form>
+</aside>

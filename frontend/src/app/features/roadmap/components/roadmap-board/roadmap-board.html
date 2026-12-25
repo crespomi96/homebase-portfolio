@@ -1,7 +1,62 @@
+<ng-template #cardBody let-item let-interactive="interactive">
+  <div class="card-top-row">
+    <span class="card-project">{{ projectNameFor(item.project_slug) }}</span>
+
+    <div class="card-top-right">
+      <span
+        class="priority-dot"
+        [attr.data-priority]="item.priority"
+        [title]="interactive ? 'Priority: ' + priorityLabel(item.priority) : null"
+      >
+        @if (interactive) {
+          <span class="sr-only">{{ priorityLabel(item.priority) }} priority</span>
+        }
+      </span>
+
+      @if (interactive && studioMode()) {
+        <button
+          type="button"
+          class="drag-grip"
+          [attr.aria-label]="'Drag ' + item.title + ' to reorder or move stage'"
+          title="Drag to move or reorder"
+          (pointerdown)="onCardPointerDown($event, item, true)"
+          (click)="$event.stopPropagation()"
+        >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <circle cx="5.5" cy="4" r="1.2" fill="currentColor"></circle>
+            <circle cx="10.5" cy="4" r="1.2" fill="currentColor"></circle>
+            <circle cx="5.5" cy="8" r="1.2" fill="currentColor"></circle>
+            <circle cx="10.5" cy="8" r="1.2" fill="currentColor"></circle>
+            <circle cx="5.5" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="10.5" cy="12" r="1.2" fill="currentColor"></circle>
+          </svg>
+        </button>
+      }
+    </div>
+  </div>
+
+  <h3 class="card-title">{{ item.title }}</h3>
+
+  @if (item.summary) {
+    <p class="card-summary">{{ item.summary }}</p>
+  }
+
+  <div class="card-footer">
+    @if (item.tags.length > 0) {
+      <div class="card-tags">
+        @for (tag of item.tags.slice(0, 3); track tag) {
+          <span class="tech-pill tech-pill-sm">{{ tag }}</span>
+        }
+      </div>
+    }
+
+    <span class="card-target">{{ item.target_label }}</span>
+  </div>
+</ng-template>
+
 <div
   #boardRoot
   class="kanban-board"
-  [class.is-studio]="studioMode()"
   [class.is-dragging-active]="activeDrag()?.started"
   role="region"
   aria-label="Project flow Kanban board"
@@ -46,57 +101,9 @@
             (pointerdown)="onCardPointerDown($event, item, false)"
             (click)="studioMode() ? openEdit(item) : null"
           >
-            <div class="card-top-row">
-              <span class="card-project">{{ projectNameFor(item.project_slug) }}</span>
-
-              <div class="card-top-right">
-                <span
-                  class="priority-dot"
-                  [attr.data-priority]="item.priority"
-                  [title]="'Priority: ' + priorityLabels[item.priority]"
-                >
-                  <span class="sr-only">{{ priorityLabels[item.priority] }} priority</span>
-                </span>
-
-                @if (studioMode()) {
-                  <button
-                    type="button"
-                    class="drag-grip"
-                    [attr.aria-label]="'Drag ' + item.title + ' to reorder or move stage'"
-                    title="Drag to move or reorder"
-                    (pointerdown)="onCardPointerDown($event, item, true)"
-                    (click)="$event.stopPropagation()"
-                  >
-                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                      <circle cx="5.5" cy="4" r="1.2" fill="currentColor"></circle>
-                      <circle cx="10.5" cy="4" r="1.2" fill="currentColor"></circle>
-                      <circle cx="5.5" cy="8" r="1.2" fill="currentColor"></circle>
-                      <circle cx="10.5" cy="8" r="1.2" fill="currentColor"></circle>
-                      <circle cx="5.5" cy="12" r="1.2" fill="currentColor"></circle>
-                      <circle cx="10.5" cy="12" r="1.2" fill="currentColor"></circle>
-                    </svg>
-                  </button>
-                }
-              </div>
-            </div>
-
-            <h3 class="card-title">{{ item.title }}</h3>
-
-            @if (item.summary) {
-              <p class="card-summary">{{ item.summary }}</p>
-            }
-
-            <div class="card-footer">
-              @if (item.tags.length > 0) {
-                <div class="card-tags">
-                  @for (tag of item.tags.slice(0, 3); track tag) {
-                    <span class="tech-pill card-tag">{{ tag }}</span>
-                  }
-                </div>
-              }
-
-              <span class="card-target">{{ item.target_label }}</span>
-            </div>
+            <ng-container
+              *ngTemplateOutlet="cardBody; context: { $implicit: item, interactive: true }"
+            />
 
             @if (studioMode()) {
               <div class="card-studio-bar" (click)="$event.stopPropagation()">
@@ -211,7 +218,7 @@
   }
 </div>
 
-<!-- Floating tactile drag preview following pointer or touch smoothly -->
+<!-- Floating drag preview following pointer or touch smoothly -->
 @if (activeDrag(); as drag) {
   @if (drag.started) {
     <div
@@ -222,24 +229,9 @@
       "
       aria-hidden="true"
     >
-      <div class="card-top-row">
-        <span class="card-project">{{ projectNameFor(drag.item.project_slug) }}</span>
-        <span class="priority-dot" [attr.data-priority]="drag.item.priority"></span>
-      </div>
-      <h3 class="card-title">{{ drag.item.title }}</h3>
-      @if (drag.item.summary) {
-        <p class="card-summary">{{ drag.item.summary }}</p>
-      }
-      <div class="card-footer">
-        @if (drag.item.tags.length > 0) {
-          <div class="card-tags">
-            @for (tag of drag.item.tags.slice(0, 3); track tag) {
-              <span class="tech-pill card-tag">{{ tag }}</span>
-            }
-          </div>
-        }
-        <span class="card-target">{{ drag.item.target_label }}</span>
-      </div>
+      <ng-container
+        *ngTemplateOutlet="cardBody; context: { $implicit: drag.item, interactive: false }"
+      />
     </div>
   }
 }

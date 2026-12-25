@@ -15,7 +15,6 @@ export interface LedgerStageChangeEvent {
 
 @Component({
   selector: 'app-roadmap-ledger',
-  standalone: true,
   templateUrl: './roadmap-ledger.html',
   styleUrl: './roadmap-ledger.css',
 })

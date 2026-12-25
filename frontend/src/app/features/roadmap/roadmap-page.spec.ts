@@ -95,7 +95,7 @@ describe('RoadmapPage', () => {
     }).compileComponents();
   });
 
-  it('renders the Kanban board in Preview Mode and switches cleanly to Editorial Roadmap Ledger', async () => {
+  it('renders the Kanban board in View Only mode and switches cleanly to the grouped list view', async () => {
     const fixture = TestBed.createComponent(RoadmapPage);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -105,6 +105,7 @@ describe('RoadmapPage', () => {
     expect(host.querySelectorAll('.kanban-column').length).toBe(4);
     expect(host.querySelectorAll('.roadmap-card').length).toBe(3);
     expect(host.querySelector('.drag-grip')).toBeNull();
+    expect(host.querySelector('#studio-mode-toggle-btn')?.textContent).toContain('View Only');
 
     const ledgerBtn = host.querySelector('#view-ledger-btn') as HTMLButtonElement;
     ledgerBtn.click();
@@ -115,7 +116,7 @@ describe('RoadmapPage', () => {
     expect(host.textContent).toContain('100%');
   });
 
-  it('enables Studio Edit mode, filters by project, and dispatches stage moves', async () => {
+  it('enables Edit Mode, filters and resets filters, and dispatches stage moves', async () => {
     const fixture = TestBed.createComponent(RoadmapPage);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -126,6 +127,7 @@ describe('RoadmapPage', () => {
     studioToggle.click();
     fixture.detectChanges();
 
+    expect(studioToggle.textContent).toContain('Edit Mode');
     expect(host.querySelectorAll('.drag-grip').length).toBe(3);
     expect(host.querySelector('#new-milestone-btn')).not.toBeNull();
 
@@ -134,9 +136,11 @@ describe('RoadmapPage', () => {
     fixture.detectChanges();
     expect(host.querySelectorAll('.roadmap-card').length).toBe(1);
 
-    const allFilter = host.querySelector('#roadmap-filter-all-btn') as HTMLButtonElement;
-    allFilter.click();
+    const resetBtn = host.querySelector('#roadmap-reset-filters-btn') as HTMLButtonElement;
+    expect(resetBtn).not.toBeNull();
+    resetBtn.click();
     fixture.detectChanges();
+    expect(host.querySelectorAll('.roadmap-card').length).toBe(3);
 
     const moveNextBtn = host.querySelector(
       '[aria-label="Move One-click posting capture to next stage"]',

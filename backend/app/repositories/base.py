@@ -1,8 +1,9 @@
-"""Abstract repository protocols (Dependency Inversion Principle).
+"""Repository interfaces defined with typing.Protocol.
 
-The service layer depends only on these Protocol interfaces—not on JSON files—so
-Phase 2 can swap in a Cloud Firestore or PostgreSQL repository without touching
-any business logic or API routers.
+Using Protocol (structural typing) means any class with matching methods satisfies the
+contract without inheriting from a base class. Services depend only on these protocols,
+so a future Cloud Firestore repository can replace the JSON files without changing any
+service or router code.
 """
 
 from typing import Protocol
@@ -12,32 +13,14 @@ from app.schemas.roadmap import RoadmapItem
 
 
 class ProjectRepository(Protocol):
-    """Contract for loading portfolio projects from any backing store."""
-
-    def list_all(self) -> list[Project]:
-        """Return all projects in the catalog."""
-        ...
-
-    def get_by_slug(self, slug: str) -> Project | None:
-        """Return a single project matching the given slug, or None."""
-        ...
+    def list_all(self) -> list[Project]: ...
+    def get_by_slug(self, slug: str) -> Project | None: ...
 
 
 class ProfileRepository(Protocol):
-    """Contract for loading portfolio owner profile details."""
-
-    def get_profile(self) -> Profile:
-        """Return the owner profile."""
-        ...
+    def get_profile(self) -> Profile: ...
 
 
 class RoadmapRepository(Protocol):
-    """Contract for reading and persisting Roadmap milestones."""
-
-    def list_all(self) -> list[RoadmapItem]:
-        """Return all persisted roadmap items."""
-        ...
-
-    def save_all(self, items: list[RoadmapItem]) -> None:
-        """Persist the full ordered list of roadmap items atomically."""
-        ...
+    def list_all(self) -> list[RoadmapItem]: ...
+    def save_all(self, items: list[RoadmapItem]) -> None: ...

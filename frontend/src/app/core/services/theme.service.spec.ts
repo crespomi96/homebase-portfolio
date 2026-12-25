@@ -8,7 +8,7 @@ describe('ThemeService', () => {
     TestBed.configureTestingModule({});
   });
 
-  it('defaults to Leonida Dusk (dark) and toggles to Miami Daylight (light)', () => {
+  it('defaults to dark mode and toggles to light mode', () => {
     const service = TestBed.inject(ThemeService);
     TestBed.flushEffects();
 

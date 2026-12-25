@@ -1,5 +1,3 @@
-"""Roadmap REST router under /api/v1/roadmap."""
-
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from app.schemas.roadmap import (
     RoadmapBoardResponse,
@@ -11,6 +9,13 @@ from app.schemas.roadmap import (
 from app.services.roadmap_service import RoadmapService, get_roadmap_service
 
 router = APIRouter(prefix="/roadmap", tags=["roadmap"])
+
+
+def _item_not_found(item_id: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Roadmap item '{item_id}' not found.",
+    )
 
 
 @router.get(
@@ -30,7 +35,6 @@ def get_roadmap_board(
     ),
     service: RoadmapService = Depends(get_roadmap_service),
 ) -> RoadmapBoardResponse:
-    """Return all Roadmap items and per-project summaries."""
     return service.get_board(project_slug=project_slug, search=search)
 
 
@@ -44,7 +48,6 @@ def create_roadmap_item(
     payload: RoadmapItemCreate,
     service: RoadmapService = Depends(get_roadmap_service),
 ) -> RoadmapItem:
-    """Create and persist a new Roadmap milestone."""
     return service.create_item(payload)
 
 
@@ -58,13 +61,9 @@ def update_roadmap_item(
     payload: RoadmapItemUpdate,
     service: RoadmapService = Depends(get_roadmap_service),
 ) -> RoadmapItem:
-    """Update milestone fields such as title, summary, stage, priority, or tags."""
     updated = service.update_item(item_id, payload)
     if updated is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Roadmap item '{item_id}' not found.",
-        )
+        raise _item_not_found(item_id)
     return updated
 
 
@@ -78,13 +77,9 @@ def move_roadmap_item(
     payload: RoadmapItemMove,
     service: RoadmapService = Depends(get_roadmap_service),
 ) -> RoadmapBoardResponse:
-    """Persist drag-and-drop column transitions and vertical sort positions."""
     board = service.move_item(item_id, payload)
     if board is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Roadmap item '{item_id}' not found.",
-        )
+        raise _item_not_found(item_id)
     return board
 
 
@@ -97,11 +92,6 @@ def delete_roadmap_item(
     item_id: str,
     service: RoadmapService = Depends(get_roadmap_service),
 ) -> Response:
-    """Remove a milestone from the Roadmap board."""
-    deleted = service.delete_item(item_id)
-    if not deleted:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Roadmap item '{item_id}' not found.",
-        )
+    if not service.delete_item(item_id):
+        raise _item_not_found(item_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

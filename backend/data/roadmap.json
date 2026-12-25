@@ -13,8 +13,8 @@
   },
   {
     "id": "rm-02",
-    "title": "Editorial Light & Warm Dark portfolio shell",
-    "summary": "Established Fraunces + Plus Jakarta Sans typography, CSS custom property tokens, and FastAPI catalog endpoints.",
+    "title": "Light & dark portfolio theme shell",
+    "summary": "Set up Plus Jakarta Sans + JetBrains Mono typography, CSS theme tokens, and FastAPI catalog endpoints.",
     "project_slug": "homebase-portfolio",
     "stage": "shipped",
     "priority": "medium",
@@ -37,8 +37,8 @@
   },
   {
     "id": "rm-04",
-    "title": "Dual-mode Kanban & Editorial Roadmap hub",
-    "summary": "Interactive flow workspace with touch-friendly spring-sorted drag-and-drop, editorial ledger view, and studio edit mode.",
+    "title": "Kanban board & list roadmap workspace",
+    "summary": "Interactive roadmap with pointer drag-and-drop, grouped project list view, and inline edit mode.",
     "project_slug": "homebase-portfolio",
     "stage": "building",
     "priority": "high",
@@ -74,7 +74,7 @@
   {
     "id": "rm-07",
     "title": "Cloud Firestore repository adapter for Phase 2",
-    "summary": "Implement the Repository protocols against Firestore so catalog and roadmap writes scale seamlessly in cloud hosting.",
+    "summary": "Implement the repository protocols against Cloud Firestore so catalog and roadmap updates persist in cloud deployments.",
     "project_slug": "homebase-portfolio",
     "stage": "designing",
     "priority": "medium",

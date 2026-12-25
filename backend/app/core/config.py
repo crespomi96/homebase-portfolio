@@ -1,20 +1,12 @@
-"""Core configuration module using pydantic-settings.
-
-Environment variables override these defaults automatically, making it straightforward
-to move from local development to Cloud Run, Render, or Firebase + Cloud Run.
-"""
-
 from functools import lru_cache
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables or .env file."""
-
+    # Values can be overridden by environment variables or backend/.env.
     app_name: str = "Homebase Portfolio API"
     app_version: str = "0.1.0"
     app_env: str = "development"
@@ -34,5 +26,4 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    """Return a cached Settings instance (injectable via FastAPI Depends)."""
     return Settings()

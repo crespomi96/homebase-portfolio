@@ -143,10 +143,6 @@
   opacity: 0.8;
 }
 
-.priority-dot[data-priority='low'] {
-  background-color: var(--border-strong);
-}
-
 .drag-grip {
   display: inline-flex;
   align-items: center;
@@ -210,11 +206,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-}
-
-.card-tag {
-  padding: 0.16rem 0.5rem;
-  font-size: 0.68rem;
 }
 
 .card-target {
@@ -417,18 +408,6 @@
 .quick-save-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 @media (max-width: 1120px) {

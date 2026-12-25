@@ -21,7 +21,7 @@
 .card-media {
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background-color: #16121c;
+  background-color: var(--bg-subtle);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -62,7 +62,7 @@
 
 .card-title {
   margin: 0 0 0.45rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.48rem;
   font-weight: 700;
   letter-spacing: -0.025em;

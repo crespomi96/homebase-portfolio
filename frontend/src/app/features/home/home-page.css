@@ -120,18 +120,21 @@
 .roadmap-text {
   max-width: 44rem;
 }
+
 .roadmap-title {
   margin: 0.45rem 0 0.35rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
+
 .roadmap-copy {
   margin: 0;
   font-size: 0.92rem;
   color: var(--text-secondary);
 }
+
 .roadmap-copy code {
   font-family: var(--font-mono);
   font-size: 0.84em;
@@ -159,10 +162,12 @@
 .about-preview-copy .section-heading {
   margin-top: 0.6rem;
 }
+
 .preview-paragraph {
   margin: 1rem 0 1.75rem;
   color: var(--text-secondary);
 }
+
 .focus-preview-list {
   display: flex;
   flex-direction: column;
@@ -181,6 +186,7 @@
   padding-bottom: 0;
   border-bottom: none;
 }
+
 .focus-num {
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -188,42 +194,40 @@
   color: var(--accent-primary);
   padding-top: 0.1rem;
 }
+
 .focus-preview-item h3 {
   margin: 0 0 0.25rem;
   font-size: 0.98rem;
   font-weight: 700;
   color: var(--text-primary);
 }
+
 .focus-preview-item p {
   margin: 0;
   font-size: 0.89rem;
   color: var(--text-secondary);
 }
-.error-title {
-  margin: 0 0 0.25rem;
-  font-weight: 700;
-}
-.error-copy {
-  margin: 0;
-  font-size: 0.92rem;
-  color: var(--text-secondary);
-}
+
 .hero-skeleton {
   display: grid;
   gap: 1rem;
   max-width: 44rem;
 }
+
 .skeleton-eyebrow {
   height: 1rem;
   width: 12rem;
 }
+
 .skeleton-title {
   height: 5.5rem;
 }
+
 .skeleton-copy {
   height: 3.5rem;
   width: 85%;
 }
+
 .skeleton-card {
   height: 28rem;
 }

@@ -5,10 +5,6 @@ export type ThemeMode = 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'homebase-theme-v2';
 
-/**
- * Signal-based theme service managing Leonida Dusk (dark default) and
- * Miami Daylight (light) modes with automatic DOM and localStorage sync.
- */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
@@ -17,6 +13,8 @@ export class ThemeService {
   readonly isDark = computed(() => this.theme() === 'dark');
 
   constructor() {
+    // Runs whenever theme() changes, keeping <html data-theme> and localStorage
+    // in sync without needing manual DOM/storage calls in toggle().
     effect(() => {
       const activeTheme = this.theme();
       this.document.documentElement.setAttribute('data-theme', activeTheme);
@@ -26,10 +24,6 @@ export class ThemeService {
 
   toggle(): void {
     this.theme.update((current) => (current === 'dark' ? 'light' : 'dark'));
-  }
-
-  setTheme(mode: ThemeMode): void {
-    this.theme.set(mode);
   }
 
   private resolveInitialTheme(): ThemeMode {
@@ -44,7 +38,7 @@ export class ThemeService {
         return stored;
       }
     } catch {
-      // Fall back to default Dusk mode below.
+      // Fall back to dark mode if storage is unavailable.
     }
 
     return 'dark';

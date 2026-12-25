@@ -1,19 +1,19 @@
 {
   "name": "Michael Crespo",
   "monogram": "MC",
-  "headline": "Full-stack builder crafting practical software — one focused project at a time.",
+  "headline": "Software developer building practical tools and full-stack web apps.",
   "location": "United States",
   "availability": "Building & open to new software engineering opportunities",
-  "hero_summary": "Welcome to my homebase on the web. This portfolio connects the tools I'm actively building—starting with my Job Application Tracker and Gig Tracker—while serving as a living lab for Angular, modern frontend architecture, and Python backend engineering.",
+  "hero_summary": "This site brings together the tools I'm actively building—like my Job Application Tracker and Gig Tracker—and serves as a working Angular and FastAPI project I iterate on in the open.",
   "about_paragraphs": [
-    "I build web applications that solve real, everyday workflow problems—replacing messy spreadsheets and scattered notes with focused, reliable software. Coming from hands-on experience shipping Firebase-backed apps, I'm now expanding deeper into structured full-stack engineering.",
-    "This homebase portfolio is intentionally built as a polyglot monorepo pairing Angular on the frontend with a layered Python FastAPI service on the backend. Instead of hardcoding pages, my projects and profile live behind clean REST contracts so every new project I build plugs straight into the catalog.",
-    "Right now I'm focused on mastering modern Angular patterns (Standalone Components, Signals, typed HTTP services, and tokenized CSS design systems) alongside backend fundamentals like dependency injection, schema validation, repository abstractions, and automated testing."
+    "I build practical tools for everyday workflows—whether that starts as a structured Google Sheets tracker or grows into a dedicated web app. After building earlier projects with Firebase, I'm focused on strengthening my end-to-end full-stack engineering skills.",
+    "This portfolio pairs an Angular frontend with a Python FastAPI backend in one repository. Keeping my profile, projects, and roadmap behind REST endpoints means adding a new project doesn't require editing page templates.",
+    "Right now I'm digging deeper into modern Angular (Signals, reactive state, component architecture, and clean CSS design tokens) alongside Python backend patterns like dependency injection, Pydantic validation, repository interfaces, and automated testing."
   ],
   "learning_focus": [
     {
       "topic": "Angular & Frontend Methodologies",
-      "description": "Feature-sliced architecture, Signals-based reactive state, accessible semantic HTML, and maintainable Vanilla CSS design systems."
+      "description": "Feature-sliced architecture, Signals-based reactive state, accessible semantic HTML, and maintainable CSS tokens."
     },
     {
       "topic": "Python & Backend Methodologies",
@@ -27,7 +27,7 @@
   "skill_groups": [
     {
       "title": "Frontend Engineering",
-      "items": ["Angular 22", "TypeScript", "Signals & RxJS", "Semantic HTML5", "CSS Custom Properties", "Responsive Design"]
+      "items": ["Angular", "TypeScript", "Signals & RxJS", "Semantic HTML5", "CSS Custom Properties", "Responsive Design"]
     },
     {
       "title": "Backend & APIs",

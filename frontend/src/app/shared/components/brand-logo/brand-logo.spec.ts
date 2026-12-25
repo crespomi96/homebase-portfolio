@@ -8,7 +8,7 @@ describe('BrandLogo', () => {
     }).compileComponents();
   });
 
-  it('renders the solid Raised Crest SVG as decorative by default', () => {
+  it('renders the solid logo SVG as decorative by default', () => {
     const fixture = TestBed.createComponent(BrandLogo);
     fixture.detectChanges();
 
@@ -24,7 +24,7 @@ describe('BrandLogo', () => {
     const fixture = TestBed.createComponent(BrandLogo);
     fixture.componentRef.setInput('variant', 'plain');
     fixture.componentRef.setInput('decorative', false);
-    fixture.componentRef.setInput('label', 'MC Personal Crest');
+    fixture.componentRef.setInput('label', 'MC monogram');
     fixture.detectChanges();
 
     const svg = fixture.nativeElement.querySelector('svg.brand-logo-svg') as SVGElement;
@@ -32,6 +32,6 @@ describe('BrandLogo', () => {
     expect(svg.querySelector('rect.logo-bg')).toBeNull();
     expect(svg.getAttribute('aria-hidden')).toBeNull();
     expect(svg.getAttribute('role')).toBe('img');
-    expect(svg.getAttribute('aria-label')).toBe('MC Personal Crest');
+    expect(svg.getAttribute('aria-label')).toBe('MC monogram');
   });
 });
