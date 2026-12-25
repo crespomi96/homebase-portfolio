@@ -7,7 +7,7 @@ class SkillGroup(BaseModel):
 
 
 class LearningFocus(BaseModel):
-    topic: str = Field(..., min_length=1, max_length=100)
+    title: str = Field(..., min_length=1, max_length=100)
     description: str = Field(..., min_length=1)
 
 
@@ -19,7 +19,6 @@ class SocialLink(BaseModel):
 
 class Profile(BaseModel):
     name: str = Field(..., min_length=1, max_length=80)
-    monogram: str = Field(..., min_length=1, max_length=4)
     headline: str = Field(..., min_length=1, max_length=200)
     location: str = Field(..., min_length=1, max_length=80)
     availability: str = Field(..., min_length=1, max_length=160)

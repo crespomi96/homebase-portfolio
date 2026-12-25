@@ -14,14 +14,13 @@
     ],
     "links": [
       {
-        "label": "Open Live App",
+        "label": "Open Live Tracker",
         "url": "https://docs.google.com/spreadsheets/d/1_TDkY2vcjBLHB4AhCNXLjb-6PxO13hh2VD_vLrovGHY/edit?usp=drive_link",
         "kind": "live"
       }
     ],
     "featured": true,
-    "thumbnail_url": "/images/job-tracker-card.jpg",
-    "updated_label": "Active Build"
+    "thumbnail_url": "/images/job-tracker-card.jpg"
   },
   {
     "slug": "gig-tracker",
@@ -38,13 +37,12 @@
     ],
     "links": [
       {
-        "label": "Open Live App",
+        "label": "Open Live Tracker",
         "url": "https://docs.google.com/spreadsheets/d/1auu55ywpW7moC_LHIrqo1-MEdFyTdw8swZOLbdlXAOg/edit?usp=drive_link",
         "kind": "live"
       }
     ],
     "featured": true,
-    "thumbnail_url": "/images/gig-tracker-card.jpg",
-    "updated_label": "Launched"
+    "thumbnail_url": "/images/gig-tracker-card.jpg"
   }
 ]

@@ -173,8 +173,8 @@ export class RoadmapStore {
     }
     this.showNotice(
       next
-        ? 'Edit Mode enabled — drag cards, reorder milestones, or add items.'
-        : 'View Only enabled — read-only roadmap view.',
+        ? 'Edit Mode enabled: drag cards, reorder milestones, or add items.'
+        : 'View Only enabled: read-only roadmap view.',
       'info',
     );
   }
@@ -229,7 +229,7 @@ export class RoadmapStore {
       error: () => {
         this.items.set(previousItems);
         this.syncing.set(false);
-        this.showNotice('Could not save that move — restored previous board order.', 'error');
+        this.showNotice('Could not save that move; restored previous board order.', 'error');
       },
     });
   }
@@ -301,7 +301,7 @@ export class RoadmapStore {
       error: () => {
         this.items.set(previousItems);
         this.syncing.set(false);
-        this.showNotice('Could not delete milestone — restored item.', 'error');
+        this.showNotice('Could not delete milestone; restored item.', 'error');
       },
     });
   }

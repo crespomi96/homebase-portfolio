@@ -14,12 +14,12 @@
   {
     "id": "rm-02",
     "title": "Light & dark portfolio theme shell",
-    "summary": "Set up Plus Jakarta Sans + JetBrains Mono typography, CSS theme tokens, and FastAPI catalog endpoints.",
+    "summary": "Set up Inter + JetBrains Mono typography, CSS theme tokens, and FastAPI catalog endpoints.",
     "project_slug": "homebase-portfolio",
     "stage": "shipped",
     "priority": "medium",
     "position": 1,
-    "tags": ["Angular 22", "Vanilla CSS", "FastAPI"],
+    "tags": ["Angular", "CSS", "FastAPI"],
     "target_label": "Phase 1",
     "updated_at": "2026-12-14T20:30:00Z"
   },
@@ -43,7 +43,7 @@
     "stage": "building",
     "priority": "high",
     "position": 1,
-    "tags": ["Angular 22", "Signals", "FastAPI"],
+    "tags": ["Angular", "Signals", "FastAPI"],
     "target_label": "Active Build",
     "updated_at": "2026-12-24T17:45:00Z"
   },
@@ -106,5 +106,17 @@
     "tags": ["Productivity", "Google Antigravity"],
     "target_label": "Q2 Idea",
     "updated_at": "2026-12-17T11:30:00Z"
+  },
+  {
+    "id": "rm-10",
+    "title": "ServiceNow-style ticketing system MVP",
+    "summary": "Build and use a structured IT ticketing workflow for request intake, triage, assignment, and status tracking.",
+    "project_slug": "ticketing-system",
+    "stage": "planned",
+    "priority": "medium",
+    "position": 2,
+    "tags": ["ITSM", "Ticketing", "Workflow"],
+    "target_label": "Next Track",
+    "updated_at": "2026-12-25T15:00:00Z"
   }
 ]

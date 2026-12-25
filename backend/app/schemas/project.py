@@ -27,7 +27,6 @@ class Project(BaseModel):
     links: list[ProjectLink] = Field(default_factory=list)
     featured: bool = False
     thumbnail_url: str | None = None
-    updated_label: str = "Active"
 
 
 class ProjectListResponse(BaseModel):
