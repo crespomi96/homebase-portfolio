@@ -35,10 +35,13 @@ export function animateFlip(
   root: HTMLElement | undefined,
   beforeRects: Map<string, DOMRect>,
   settled?: SettledCard,
+  scale = 1,
 ): void {
   if (!root || prefersReducedMotion()) {
     return;
   }
+
+  const safeScale = scale > 0 ? scale : 1;
 
   requestAnimationFrame(() => {
     const durationMs = settled ? 380 : 320;
@@ -63,6 +66,10 @@ export function animateFlip(
         deltaX = prevRect.left - nextRect.left;
         deltaY = prevRect.top - nextRect.top;
       }
+
+      // Divide viewport pixel deltas by the board's active CSS scale so translate3d lands accurately inside scaled containers.
+      deltaX /= safeScale;
+      deltaY /= safeScale;
 
       if (Math.abs(deltaX) < 1 && Math.abs(deltaY) < 1) {
         return;

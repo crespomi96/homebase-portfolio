@@ -1,4 +1,13 @@
-import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RoadmapItem, RoadmapItemCreate, RoadmapStage } from '../../core/models/roadmap.models';
 import { BoardMoveEvent, RoadmapBoard } from './components/roadmap-board/roadmap-board';
@@ -20,16 +29,47 @@ import { RoadmapStore } from './roadmap.store';
   },
 })
 export class RoadmapPage implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
   protected readonly store = inject(RoadmapStore);
+
+  protected readonly isMobileViewport = signal(false);
+  protected readonly studioToggleLabel = computed(() => {
+    if (this.isMobileViewport()) {
+      return this.store.studioMode() ? 'Done' : 'Edit';
+    }
+    if (this.store.isDemoMode) {
+      return this.store.studioMode() ? 'Demo Edit' : 'Try Drag & Drop';
+    }
+    return this.store.studioMode() ? 'Edit Mode' : 'View Only';
+  });
 
   protected readonly drawerOpen = signal(false);
   protected readonly editingItem = signal<RoadmapItem | null>(null);
   protected readonly drawerDefaultProject = signal<string | null>(null);
   protected readonly drawerDefaultStage = signal<RoadmapStage>('planned');
 
+  constructor() {
+    this.initViewportWatcher();
+  }
+
   ngOnInit(): void {
     this.store.loadBoard();
+  }
+
+  private initViewportWatcher(): void {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const query = window.matchMedia('(max-width: 768px)');
+    this.isMobileViewport.set(query.matches);
+    const onChange = (event: MediaQueryListEvent) => {
+      this.isMobileViewport.set(event.matches);
+    };
+    query.addEventListener?.('change', onChange);
+    this.destroyRef.onDestroy(() => {
+      query.removeEventListener?.('change', onChange);
+    });
   }
 
   protected handleKeydown(event: KeyboardEvent): void {
