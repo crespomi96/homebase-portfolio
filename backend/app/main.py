@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.v1 import health, profile, projects, roadmap
+from app.api.v1 import health, profile, projects, roadmap, tickets
 from app.core.config import get_settings
 
 
@@ -12,7 +12,7 @@ def create_app() -> FastAPI:
         version=settings.app_version,
         description=(
             "FastAPI backend for the Homebase Portfolio. "
-            "Serves the project catalog, About Me profile, and Roadmap endpoints."
+            "Serves the project catalog, About Me profile, Roadmap, and IT Ticketing endpoints."
         ),
     )
 
@@ -36,6 +36,7 @@ def create_app() -> FastAPI:
     application.include_router(projects.router, prefix=settings.api_v1_prefix)
     application.include_router(profile.router, prefix=settings.api_v1_prefix)
     application.include_router(roadmap.router, prefix=settings.api_v1_prefix)
+    application.include_router(tickets.router, prefix=settings.api_v1_prefix)
 
     return application
 

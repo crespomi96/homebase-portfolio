@@ -1,0 +1,299 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return isSignedIn()
+        && request.auth.token.email == 'michaelcrespo16@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isOwner()
+        || (
+          isSignedIn()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        );
+    }
+
+    function isValidRole(role) {
+      return role in [
+        'homebase-dev',
+        'homebase-marketer',
+        'homebase-ops',
+        'homebase-security',
+        'homebase-pm',
+        'homebase-tech-writer'
+      ];
+    }
+
+    function isValidCategory(category) {
+      return category in [
+        'bug',
+        'copy',
+        'ux',
+        'security',
+        'ops',
+        'docs',
+        'feature',
+        'planning'
+      ];
+    }
+
+    function isValidAffectedArea(area) {
+      return area in [
+        'home',
+        'projects',
+        'roadmap',
+        'about',
+        'tickets',
+        'profile',
+        'navigation',
+        'backend',
+        'infrastructure',
+        'docs',
+        'sitewide'
+      ];
+    }
+
+    function isValidPriority(priority) {
+      return priority in ['P1', 'P2', 'P3', 'P4'];
+    }
+
+    function isValidTicketStatus(status) {
+      return status in ['new', 'triaged', 'in_progress', 'waiting_on_owner', 'resolved'];
+    }
+
+    function isValidSubmissionStatus(status) {
+      return status in ['pending', 'promoted', 'dismissed'];
+    }
+
+    function isIsoTimestamp(value) {
+      return value is string && value.size() >= 10 && value.size() <= 40;
+    }
+
+    function isValidTicketData(ticketId, data) {
+      return ticketId.matches('^[A-Za-z0-9_-]{1,40}$')
+        && data.keys().hasAll([
+          'id',
+          'title',
+          'description',
+          'category',
+          'affected_area',
+          'priority',
+          'status',
+          'assigned_role',
+          'handoff_roles',
+          'work_notes',
+          'resolution_summary',
+          'created_at',
+          'updated_at'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'title',
+          'description',
+          'category',
+          'affected_area',
+          'priority',
+          'status',
+          'assigned_role',
+          'handoff_roles',
+          'work_notes',
+          'resolution_summary',
+          'created_at',
+          'updated_at',
+          'source_submission_id'
+        ])
+        && data.id == ticketId
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 2000
+        && isValidCategory(data.category)
+        && isValidAffectedArea(data.affected_area)
+        && isValidPriority(data.priority)
+        && isValidTicketStatus(data.status)
+        && isValidRole(data.assigned_role)
+        && data.handoff_roles is list && data.handoff_roles.size() <= 6
+        && data.work_notes is list && data.work_notes.size() <= 50
+        && data.resolution_summary is string && data.resolution_summary.size() <= 1000
+        && isIsoTimestamp(data.created_at)
+        && isIsoTimestamp(data.updated_at)
+        && (
+          !('source_submission_id' in data)
+          || data.source_submission_id == null
+          || (
+            data.source_submission_id is string
+            && data.source_submission_id.size() >= 1
+            && data.source_submission_id.size() <= 64
+          )
+        );
+    }
+
+    function isValidSubmissionBase(submissionId, data) {
+      return submissionId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && data.keys().hasAll([
+          'id',
+          'title',
+          'description',
+          'category',
+          'affected_area',
+          'priority',
+          'suggested_role',
+          'status',
+          'submittedByUid',
+          'submittedByEmail',
+          'submittedByName',
+          'created_at',
+          'updated_at'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'title',
+          'description',
+          'category',
+          'affected_area',
+          'priority',
+          'suggested_role',
+          'status',
+          'submittedByUid',
+          'submittedByEmail',
+          'submittedByName',
+          'created_at',
+          'updated_at',
+          'promoted_ticket_id',
+          'reviewer_note'
+        ])
+        && data.id == submissionId
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 2000
+        && isValidCategory(data.category)
+        && isValidAffectedArea(data.affected_area)
+        && isValidPriority(data.priority)
+        && isValidRole(data.suggested_role)
+        && isValidSubmissionStatus(data.status)
+        && data.submittedByUid is string && data.submittedByUid.size() >= 1 && data.submittedByUid.size() <= 128
+        && data.submittedByEmail is string && data.submittedByEmail.size() <= 254
+        && data.submittedByName is string && data.submittedByName.size() >= 1 && data.submittedByName.size() <= 100
+        && isIsoTimestamp(data.created_at)
+        && isIsoTimestamp(data.updated_at)
+        && (
+          !('promoted_ticket_id' in data)
+          || data.promoted_ticket_id == null
+          || (
+            data.promoted_ticket_id is string
+            && data.promoted_ticket_id.size() >= 1
+            && data.promoted_ticket_id.size() <= 40
+          )
+        )
+        && (
+          !('reviewer_note' in data)
+          || data.reviewer_note == null
+          || (data.reviewer_note is string && data.reviewer_note.size() <= 500)
+        );
+    }
+
+    function isValidUserKeys(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'role',
+          'createdAt',
+          'lastLoginAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'role',
+          'createdAt',
+          'lastLoginAt'
+        ]);
+    }
+
+    function isValidUserFields(uid, data) {
+      return data.uid == uid
+        && data.displayName is string && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (
+          data.photoURL == null
+          || (
+            data.photoURL is string
+            && data.photoURL.size() <= 500
+            && (data.photoURL.size() == 0 || data.photoURL.matches('https://[^ ]+'))
+          )
+        )
+        && data.role in ['viewer', 'admin']
+        && isIsoTimestamp(data.createdAt)
+        && isIsoTimestamp(data.lastLoginAt);
+    }
+
+    match /tickets/{ticketId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidTicketData(ticketId, request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /submissions/{submissionId} {
+      allow read: if isSignedIn()
+        && (resource.data.submittedByUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && isValidSubmissionBase(submissionId, request.resource.data)
+        && request.resource.data.submittedByUid == request.auth.uid
+        && (
+          (!('email' in request.auth.token) && request.resource.data.submittedByEmail == '')
+          || request.resource.data.submittedByEmail == request.auth.token.email
+        )
+        && request.resource.data.status == 'pending'
+        && (!('promoted_ticket_id' in request.resource.data) || request.resource.data.promoted_ticket_id == null)
+        && (!('reviewer_note' in request.resource.data) || request.resource.data.reviewer_note == null);
+
+      allow update: if isAdmin()
+        && isValidSubmissionBase(submissionId, request.resource.data)
+        && request.resource.data.submittedByUid == resource.data.submittedByUid
+        && request.resource.data.submittedByEmail == resource.data.submittedByEmail
+        && request.resource.data.created_at == resource.data.created_at;
+
+      allow delete: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && isValidUserKeys(request.resource.data)
+        && isValidUserFields(uid, request.resource.data)
+        && request.resource.data.email == request.auth.token.email
+        && (request.resource.data.role == 'viewer' || (isOwner() && request.resource.data.role == 'admin'));
+
+      allow update: if isSignedIn()
+        && isValidUserKeys(request.resource.data)
+        && isValidUserFields(uid, request.resource.data)
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          (request.auth.uid == uid && request.resource.data.role == resource.data.role)
+          || (
+            isAdmin()
+            && resource.data.email != 'michaelcrespo16@gmail.com'
+            && request.resource.data.role in ['viewer', 'admin']
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

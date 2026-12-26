@@ -2,7 +2,8 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 SLUG_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
-HTTP_URL_PATTERN = r"^https?://.+"
+# Matches safe internal paths (rejecting protocol-relative '//' and '/\') or http(s) URLs.
+PROJECT_LINK_URL_PATTERN = r"^(?:/(?:[^\s/\\][^\s]*)?|https?://[^\s]+)$"
 SAFE_URL_PATTERN = r"^(?:https?://|mailto:).+"
 
 ProjectStatus = Literal["live", "in_progress", "planned"]
@@ -13,7 +14,7 @@ PROJECT_STATUS_ORDER: tuple[ProjectStatus, ...] = ("live", "in_progress", "plann
 
 class ProjectLink(BaseModel):
     label: str = Field(..., min_length=1, max_length=60)
-    url: str = Field(..., min_length=1, pattern=HTTP_URL_PATTERN)
+    url: str = Field(..., min_length=1, pattern=PROJECT_LINK_URL_PATTERN)
     kind: ProjectLinkKind = "live"
 
 

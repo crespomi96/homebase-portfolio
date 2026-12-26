@@ -17,11 +17,18 @@ class Settings(BaseSettings):
     ]
     data_dir: Path = BACKEND_ROOT / "data"
     roadmap_writes_enabled: bool | None = None
+    ticket_writes_enabled: bool | None = None
 
     @property
     def is_roadmap_writable(self) -> bool:
         if self.roadmap_writes_enabled is not None:
             return self.roadmap_writes_enabled
+        return self.app_env.strip().lower() != "production"
+
+    @property
+    def is_ticket_writable(self) -> bool:
+        if self.ticket_writes_enabled is not None:
+            return self.ticket_writes_enabled
         return self.app_env.strip().lower() != "production"
 
     model_config = SettingsConfigDict(

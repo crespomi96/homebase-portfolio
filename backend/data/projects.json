@@ -44,5 +44,28 @@
     ],
     "featured": true,
     "thumbnail_url": "/images/gig-tracker-card.jpg"
+  },
+  {
+    "slug": "ticketing-system",
+    "name": "Homebase IT Ticketing System",
+    "tagline": "ServiceNow-style intake, auto-triage routing, and moderated submissions for the portfolio.",
+    "description": "An internal service desk built on Cloud Firestore and Firebase Auth with Google SSO role-based access, deterministic auto-triage across six roles, and one-click dispatch prompts. Visitors can submit private requests for review while admins manage tickets, work notes, and resolutions.",
+    "status": "live",
+    "category": "ITSM & Operations",
+    "tech_stack": ["Angular", "Cloud Firestore", "Firebase Auth", "Python 3.12", "FastAPI", "Pydantic v2"],
+    "highlights": [
+      "Deterministic auto-triage routing across six specialized Homebase roles",
+      "Private visitor submissions inbox with Google SSO and Admin vs. Viewer RBAC",
+      "Work-note timeline, status tracking, and one-click Antigravity dispatch prompts"
+    ],
+    "links": [
+      {
+        "label": "Open Service Desk",
+        "url": "/tickets",
+        "kind": "live"
+      }
+    ],
+    "featured": true,
+    "thumbnail_url": null
   }
 ]

@@ -48,17 +48,17 @@
     "title": "ServiceNow-style ticketing system MVP",
     "summary": "Build and use a structured IT ticketing workflow for request intake, triage, assignment, and status tracking.",
     "project_slug": "ticketing-system",
-    "stage": "planned",
+    "stage": "shipped",
     "priority": "medium",
     "tags": [
       "ITSM",
       "Ticketing",
       "Workflow"
     ],
-    "target_label": "Next Track",
+    "target_label": "Phase 1",
     "id": "rm-10",
-    "position": 3,
-    "updated_at": "2026-12-25T15:00:00Z"
+    "position": 5,
+    "updated_at": "2026-12-26T04:35:00Z"
   },
   {
     "title": "Weekly net hourly rate & mileage insights",

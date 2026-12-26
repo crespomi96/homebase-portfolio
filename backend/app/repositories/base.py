@@ -10,6 +10,7 @@ from typing import Protocol
 from app.schemas.profile import Profile
 from app.schemas.project import Project
 from app.schemas.roadmap import RoadmapItem
+from app.schemas.ticket import Ticket
 
 
 class ProjectRepository(Protocol):
@@ -24,3 +25,8 @@ class ProfileRepository(Protocol):
 class RoadmapRepository(Protocol):
     def list_all(self) -> list[RoadmapItem]: ...
     def save_all(self, items: list[RoadmapItem]) -> None: ...
+
+
+class TicketRepository(Protocol):
+    def list_all(self) -> list[Ticket]: ...
+    def save_all(self, items: list[Ticket]) -> None: ...

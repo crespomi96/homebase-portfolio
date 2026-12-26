@@ -9,8 +9,10 @@ from app.repositories.json_repository import (
     JsonProjectRepository,
     JsonRoadmapRepository,
 )
+from app.repositories.ticket_repository import JsonTicketRepository
 from app.services.portfolio_service import PortfolioService, get_portfolio_service
 from app.services.roadmap_service import RoadmapService, get_roadmap_service
+from app.services.ticket_service import TicketService, get_ticket_service
 
 SAMPLE_PROFILE = {
     "name": "Test Builder",
@@ -116,16 +118,78 @@ SAMPLE_ROADMAP = [
 ]
 
 
+SAMPLE_TICKETS = [
+    {
+        "id": "INC-001",
+        "title": "Fix About page heading tone",
+        "description": "Shorten the skills section heading on the About page for clarity.",
+        "category": "copy",
+        "affected_area": "about",
+        "priority": "P4",
+        "status": "resolved",
+        "assigned_role": "homebase-marketer",
+        "handoff_roles": ["homebase-dev"],
+        "work_notes": [
+            {
+                "id": "wn-001",
+                "author": "Digital Marketer",
+                "author_role": "homebase-marketer",
+                "body": "Proposed clearer heading text.",
+                "created_at": "2026-12-20T10:05:00Z",
+            }
+        ],
+        "resolution_summary": "Updated heading copy.",
+        "created_at": "2026-12-20T10:00:00Z",
+        "updated_at": "2026-12-20T10:15:00Z",
+        "source_submission_id": None,
+    },
+    {
+        "id": "INC-002",
+        "title": "Update LinkedIn vanity URL slug",
+        "description": "Waiting on the owner to claim a custom LinkedIn profile handle.",
+        "category": "copy",
+        "affected_area": "profile",
+        "priority": "P3",
+        "status": "waiting_on_owner",
+        "assigned_role": "homebase-marketer",
+        "handoff_roles": ["homebase-pm"],
+        "work_notes": [],
+        "resolution_summary": "",
+        "created_at": "2026-12-21T10:00:00Z",
+        "updated_at": "2026-12-21T10:00:00Z",
+        "source_submission_id": None,
+    },
+    {
+        "id": "INC-003",
+        "title": "Cache static catalog fetches",
+        "description": "Avoid skeleton flashes when navigating between Angular routes.",
+        "category": "ux",
+        "affected_area": "navigation",
+        "priority": "P3",
+        "status": "in_progress",
+        "assigned_role": "homebase-dev",
+        "handoff_roles": [],
+        "work_notes": [],
+        "resolution_summary": "",
+        "created_at": "2026-12-22T10:00:00Z",
+        "updated_at": "2026-12-22T10:00:00Z",
+        "source_submission_id": None,
+    },
+]
+
+
 @pytest.fixture()
 def api_client(tmp_path: Path) -> Iterator[TestClient]:
     """TestClient wired to isolated temp JSON files via FastAPI dependency_overrides."""
     profile_path = tmp_path / "profile.json"
     projects_path = tmp_path / "projects.json"
     roadmap_path = tmp_path / "roadmap.json"
+    tickets_path = tmp_path / "tickets.json"
 
     profile_path.write_text(json.dumps(SAMPLE_PROFILE), encoding="utf-8")
     projects_path.write_text(json.dumps(SAMPLE_PROJECTS), encoding="utf-8")
     roadmap_path.write_text(json.dumps(SAMPLE_ROADMAP), encoding="utf-8")
+    tickets_path.write_text(json.dumps(SAMPLE_TICKETS), encoding="utf-8")
 
     def _override_portfolio() -> PortfolioService:
         return PortfolioService(
@@ -139,10 +203,17 @@ def api_client(tmp_path: Path) -> Iterator[TestClient]:
             project_repo=JsonProjectRepository(projects_path),
         )
 
+    def _override_tickets() -> TicketService:
+        return TicketService(
+            ticket_repo=JsonTicketRepository(tickets_path),
+        )
+
     app.dependency_overrides[get_portfolio_service] = _override_portfolio
     app.dependency_overrides[get_roadmap_service] = _override_roadmap
+    app.dependency_overrides[get_ticket_service] = _override_tickets
     try:
         yield TestClient(app)
     finally:
         app.dependency_overrides.pop(get_portfolio_service, None)
         app.dependency_overrides.pop(get_roadmap_service, None)
+        app.dependency_overrides.pop(get_ticket_service, None)
