@@ -316,9 +316,10 @@ def add_note_admin(
         body=body.strip(),
         created_at=now,
     )
-    updated = ticket.model_copy(
-        update={
-            "work_notes": [*ticket.work_notes, note],
+    updated = Ticket.model_validate(
+        {
+            **ticket.model_dump(mode="json"),
+            "work_notes": [*[n.model_dump(mode="json") for n in ticket.work_notes], note.model_dump(mode="json")],
             "updated_at": now,
         }
     )
@@ -338,7 +339,13 @@ def update_status_admin(
         raise KeyError(f"Ticket '{safe_id}' not found.")
 
     ticket = Ticket.model_validate(snapshot.to_dict())
-    updated = ticket.model_copy(update={"status": new_status, "updated_at": _utc_now_iso()})
+    updated = Ticket.model_validate(
+        {
+            **ticket.model_dump(mode="json"),
+            "status": new_status,
+            "updated_at": _utc_now_iso(),
+        }
+    )
     doc_ref.set(updated.model_dump(mode="json"))
     return updated
 
@@ -355,8 +362,9 @@ def resolve_ticket_admin(
         raise KeyError(f"Ticket '{safe_id}' not found.")
 
     ticket = Ticket.model_validate(snapshot.to_dict())
-    updated = ticket.model_copy(
-        update={
+    updated = Ticket.model_validate(
+        {
+            **ticket.model_dump(mode="json"),
             "status": "resolved",
             "resolution_summary": summary.strip(),
             "updated_at": _utc_now_iso(),

@@ -1,7 +1,7 @@
 // Rejects javascript:, data:, vbscript:, and protocol-relative // URLs.
 export function isInternalAppRoute(url: string): boolean {
   const trimmed = url.trim();
-  return /^\/(?!\/)[^\s]*$/.test(trimmed);
+  return /^\/(?![/\\])[^\s]*$/.test(trimmed);
 }
 
 export function isSafeExternalUrl(url: string): boolean {
