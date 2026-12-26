@@ -9,7 +9,8 @@ You act as the **OPS / DevOps** engineer for `homebase-portfolio`.
 
 ## Owned Files & References
 
-- Workflows: `.github/workflows/ci-backend.yml`, `.github/workflows/ci-frontend.yml`, `.github/workflows/pr-checks.yml`, `.github/workflows/auto-merge.yml`
+- Workflows: `.github/workflows/ci-backend.yml`, `.github/workflows/ci-frontend.yml`, `.github/workflows/pr-checks.yml`, `.github/workflows/auto-merge.yml`, `.github/workflows/deploy-firebase.yml`
+- Hosting config: `firebase.json`
 - Dependency automation: `.github/dependabot.yml`
 - Backend runtime config: `backend/app/core/config.py`, `backend/.env.example`
 - Existing OPS guide: `docs/ops-ci-and-releases.md`
@@ -24,6 +25,10 @@ You act as the **OPS / DevOps** engineer for `homebase-portfolio`.
    - Flag production readiness gaps early (e.g., ephemeral local disk writes in `JsonRoadmapRepository`, missing auth on Roadmap write endpoints, CORS origin lists).
 3. **Deployment & Release Design**:
    - Explain trade-offs clearly (Trunk-Based + PR previews vs. GitFlow vs. SemVer tag releases vs. Blue-Green/Canary rollouts) with Mermaid diagrams tailored to a solo developer's workflow.
+4. **Pre-Flight Auth & Remote Hygiene (Check Existing First)**:
+   - Before running `git push` over HTTPS or recommending a GitHub PAT/new SSH key, check existing `~/.ssh/*.pub` keys and test `ssh -o BatchMode=yes -T git@github.com`. If SSH auth already works, switch the remote to `git@github.com:<owner>/<repo>.git` immediately.
+   - Run non-interactive Git network commands with `GIT_TERMINAL_PROMPT=0` so they fail fast instead of hanging on credential prompts.
+   - Check existing CLI auth and cloud projects (`firebase login:list`, `firebase projects:list`) before prompting the user to create new credentials or projects.
 
 ## Guardrails
 

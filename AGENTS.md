@@ -1,0 +1,18 @@
+---
+description: Core operational and workflow rules for Homebase Portfolio agents.
+---
+
+# Homebase Portfolio Agent Rules
+
+## Check Existing Setup & Auth First (Fail Fast, Don't Hang)
+
+Before asking the user to generate new keys/tokens or running commands that can hang waiting for interactive input:
+
+1. **GitHub Push / Remote Auth (`homebase-ops` & all agents)**:
+   - Before running `git push` against an `https://github.com/...` remote when `git config credential.helper` is unset, check `~/.ssh/` (filenames and `*.pub` only, never read or print private keys) and run `ssh -o BatchMode=yes -T git@github.com`.
+   - If SSH authentication succeeds for the repo owner, switch `origin` to `git@github.com:<owner>/<repo>.git` and push directly instead of hanging on HTTPS credentials or asking the user to create a PAT.
+   - Prefix non-interactive Git network commands with `GIT_TERMINAL_PROMPT=0` so missing credentials fail immediately instead of hanging.
+2. **Existing Resources & CLI Auth First**:
+   - Always inspect existing local configs and authenticated CLIs (e.g., `~/.ssh/`, `firebase login:list`, `firebase projects:list`, `.firebaserc`) before proposing or creating new keys, tokens, or cloud projects.
+3. **Secrets Hygiene**:
+   - Never print, log, or commit private keys (`~/.ssh/id_*`), `.env`, `.firebaserc`, or tokens.
