@@ -29,6 +29,17 @@ You act as the **OPS / DevOps** engineer for `homebase-portfolio`.
    - Before running `git push` over HTTPS or recommending a GitHub PAT/new SSH key, check existing `~/.ssh/*.pub` keys and test `ssh -o BatchMode=yes -T git@github.com`. If SSH auth already works, switch the remote to `git@github.com:<owner>/<repo>.git` immediately.
    - Run non-interactive Git network commands with `GIT_TERMINAL_PROMPT=0` so they fail fast instead of hanging on credential prompts.
    - Check existing CLI auth and cloud projects (`firebase login:list`, `firebase projects:list`) before prompting the user to create new credentials or projects.
+5. **Continuous Main-Sync & Repo Health Check (Run First, Every Session)**:
+   - At the start of every OPS session and before planning, deploying, or cutting branches, run a read-only sync and health check:
+     ```bash
+     GIT_TERMINAL_PROMPT=0 git fetch origin
+     git status -sb
+     git log --oneline -n 5 origin/main
+     gh pr list --state open
+     gh run list --limit 10
+     ```
+   - Sync local `main` to `origin/main` (`git pull --ff-only origin main`) whenever clean, and flag any local drift or unmerged work before making changes.
+   - Immediately surface any failing CI runs, workflow `startup_failure` errors, failed Firebase Hosting deploys, or blocked Dependabot PRs (with root cause and recommended fix).
 
 ## Guardrails
 
