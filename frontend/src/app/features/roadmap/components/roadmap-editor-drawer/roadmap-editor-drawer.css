@@ -208,6 +208,34 @@
   color: var(--accent-primary);
 }
 
+@media (max-width: 768px) {
+  .drawer-panel {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-left: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .drawer-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--bg-surface);
+  }
+
+  .field-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .drawer-close {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+  }
+}
+
 @media (max-width: 540px) {
   .field-row {
     grid-template-columns: 1fr;

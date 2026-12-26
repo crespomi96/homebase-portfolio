@@ -13,7 +13,7 @@
         }
       </span>
 
-      @if (interactive && studioMode()) {
+      @if (interactive && showDragGrip()) {
         <button
           type="button"
           class="drag-grip"
@@ -54,168 +54,271 @@
   </div>
 </ng-template>
 
-<div
-  #boardRoot
-  class="kanban-board"
-  [class.is-dragging-active]="activeDrag()?.started"
-  role="region"
-  aria-label="Project flow Kanban board"
->
-  @for (stage of stages; track stage) {
-    @let meta = stageMeta[stage];
-    @let renderItems = getVisibleItemsForRender(stage);
-    @let fullCount = getStageItems(stage).length;
-
-    <section
-      class="kanban-column"
-      [class.is-drop-target]="isColumnHighlighted(stage)"
-      [attr.data-drop-stage]="stage"
-      [attr.aria-labelledby]="'col-heading-' + stage"
-    >
-      <header class="column-header">
-        <div class="column-title-row">
-          <span class="status-badge" [attr.data-status]="stage">{{ meta.label }}</span>
-          <span class="column-count" [attr.aria-label]="fullCount + ' milestones'">
-            {{ fullCount < 10 ? '0' + fullCount : fullCount }}
-          </span>
-        </div>
-        <h2 [id]="'col-heading-' + stage" class="sr-only">{{ meta.label }}</h2>
-        <p class="column-desc">{{ meta.description }}</p>
-      </header>
-
-      <div class="column-lane">
-        @for (item of renderItems; track item.id; let idx = $index) {
-          @if (isDropSlotAt(stage, idx)) {
-            <div
-              class="drop-placeholder"
-              [style.height.px]="activeDrag()?.height ?? 128"
-              aria-hidden="true"
-            ></div>
-          }
-
-          <article
-            class="roadmap-card"
-            [class.is-editable]="studioMode()"
-            [class.is-settling]="settlingItemId() === item.id"
-            [attr.data-card-id]="item.id"
-            (pointerdown)="onCardPointerDown($event, item, false)"
-            (click)="studioMode() ? openEdit(item) : null"
+<div class="board-shell" [class.is-expanded]="expanded()">
+  @if (isMobileViewport() || expanded()) {
+    <div class="mobile-board-controls">
+      <div class="mobile-board-toolbar" role="toolbar" aria-label="Board zoom and layout controls">
+        <div class="zoom-preset-group" role="group" aria-label="Board zoom level">
+          <button
+            id="board-zoom-focus-btn"
+            type="button"
+            class="board-tool-btn"
+            [class.is-active]="zoomPreset() === 'focus'"
+            [attr.aria-pressed]="zoomPreset() === 'focus'"
+            (click)="setZoomPreset('focus')"
           >
-            <ng-container
-              *ngTemplateOutlet="cardBody; context: { $implicit: item, interactive: true }"
-            />
+            100%
+          </button>
+          <button
+            id="board-zoom-compact-btn"
+            type="button"
+            class="board-tool-btn"
+            [class.is-active]="zoomPreset() === 'compact'"
+            [attr.aria-pressed]="zoomPreset() === 'compact'"
+            (click)="setZoomPreset('compact')"
+          >
+            60%
+          </button>
+          <button
+            id="board-zoom-fit-btn"
+            type="button"
+            class="board-tool-btn"
+            [class.is-active]="zoomPreset() === 'fit'"
+            [attr.aria-pressed]="zoomPreset() === 'fit'"
+            (click)="setZoomPreset('fit')"
+          >
+            Fit
+          </button>
+        </div>
 
-            @if (studioMode()) {
-              <div class="card-studio-bar" (click)="$event.stopPropagation()">
-                <div class="stage-steppers">
-                  <button
-                    type="button"
-                    class="stepper-btn"
-                    [disabled]="!canMovePrev(item.stage)"
-                    [attr.aria-label]="'Move ' + item.title + ' to previous stage'"
-                    title="Previous stage"
-                    (click)="stepStage(item, -1, $event)"
-                  >
-                    ←
-                  </button>
-                  <button
-                    type="button"
-                    class="stepper-btn"
-                    [disabled]="!canMoveNext(item.stage)"
-                    [attr.aria-label]="'Move ' + item.title + ' to next stage'"
-                    title="Next stage"
-                    (click)="stepStage(item, 1, $event)"
-                  >
-                    →
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  class="card-edit-btn"
-                  [attr.aria-label]="'Edit ' + item.title"
-                  (click)="openEdit(item, $event)"
-                >
-                  Edit
-                </button>
-              </div>
-            }
-          </article>
-        }
-
-        @if (isDropSlotAt(stage, renderItems.length)) {
-          <div
-            class="drop-placeholder"
-            [style.height.px]="activeDrag()?.height ?? 128"
-            aria-hidden="true"
-          ></div>
-        }
-
-        @if (renderItems.length === 0 && !isDropSlotAt(stage, 0)) {
-          <div class="column-empty">
-            <p>{{ meta.emptyHint }}</p>
-          </div>
-        }
-      </div>
-
-      @if (studioMode()) {
-        <div class="column-quick-add">
-          @if (quickAddStage() === stage) {
-            <form
-              class="quick-add-form"
-              (ngSubmit)="submitQuickAdd(stage)"
-              (keydown.escape)="cancelQuickAdd()"
-            >
-              <input
-                [id]="'quick-add-input-' + stage"
-                type="text"
-                class="quick-add-input"
-                name="quickTitle"
-                placeholder="Milestone title…"
-                [ngModel]="quickAddTitle()"
-                (ngModelChange)="quickAddTitle.set($event)"
-                maxlength="140"
-                required
-                autofocus
-              />
-              <div class="quick-add-controls">
-                <select
-                  [id]="'quick-add-project-' + stage"
-                  class="quick-add-select"
-                  name="quickProject"
-                  [ngModel]="quickAddProjectSlug()"
-                  (ngModelChange)="quickAddProjectSlug.set($event)"
-                  aria-label="Project"
-                >
-                  @for (project of projects(); track project.slug) {
-                    <option [value]="project.slug">{{ project.name }}</option>
-                  }
-                </select>
-                <div class="quick-add-buttons">
-                  <button type="button" class="quick-cancel-btn" (click)="cancelQuickAdd()">
-                    Cancel
-                  </button>
-                  <button type="submit" class="quick-save-btn" [disabled]="!quickAddTitle().trim()">
-                    Add
-                  </button>
-                </div>
-              </div>
-            </form>
-          } @else {
+        <div class="board-tool-actions">
+          @if (expanded()) {
             <button
-              [id]="'open-quick-add-' + stage"
+              id="board-expand-edit-btn"
               type="button"
-              class="quick-add-trigger"
-              (click)="openQuickAdd(stage)"
+              class="board-tool-btn board-action-btn"
+              [class.is-active]="studioMode()"
+              [attr.aria-pressed]="studioMode()"
+              (click)="toggleStudioRequested.emit()"
             >
-              <span>+</span>
-              <span>Add milestone</span>
+              {{ studioMode() ? 'Done' : 'Edit' }}
             </button>
           }
+          <button
+            id="board-expand-btn"
+            type="button"
+            class="board-tool-btn board-action-btn"
+            [class.is-active]="expanded()"
+            [attr.aria-pressed]="expanded()"
+            (click)="toggleExpanded()"
+          >
+            {{ expanded() ? 'Close' : 'Expand' }}
+          </button>
         </div>
+      </div>
+
+      @if (isMobileViewport() && zoomPreset() === 'focus') {
+        <nav class="mobile-stage-jumps" aria-label="Jump to stage column">
+          @for (stage of stages; track stage) {
+            <button
+              [id]="'board-jump-' + stage + '-btn'"
+              type="button"
+              class="stage-jump-pill"
+              [class.is-active]="activeMobileStage() === stage"
+              [attr.aria-pressed]="activeMobileStage() === stage"
+              (click)="scrollToStage(stage)"
+            >
+              {{ stageMeta[stage].label }}
+            </button>
+          }
+        </nav>
       }
-    </section>
+    </div>
   }
+
+  <div
+    #boardViewport
+    class="board-viewport"
+    [class.is-zoomed]="isZoomedOut()"
+    [class.is-dragging-active]="activeDrag()?.started"
+  >
+    <div
+      class="board-zoom-stage"
+      [class.is-zoomed]="isZoomedOut()"
+      [style.width.px]="isZoomedOut() ? scaledStageWidth() : null"
+      [style.height.px]="isZoomedOut() ? scaledStageHeight() : null"
+    >
+      <div
+        #boardRoot
+        class="kanban-board"
+        [class.is-scaled]="isZoomedOut()"
+        [class.is-dragging-active]="activeDrag()?.started"
+        [style.transform]="isZoomedOut() ? 'scale(' + activeScale() + ')' : null"
+        role="region"
+        aria-label="Project flow Kanban board"
+      >
+        @for (stage of stages; track stage) {
+          @let meta = stageMeta[stage];
+          @let renderItems = getVisibleItemsForRender(stage);
+          @let fullCount = getStageItems(stage).length;
+
+          <section
+            class="kanban-column"
+            [class.is-drop-target]="isColumnHighlighted(stage)"
+            [attr.data-drop-stage]="stage"
+            [attr.aria-labelledby]="'col-heading-' + stage"
+          >
+            <header class="column-header">
+              <div class="column-title-row">
+                <span class="status-badge" [attr.data-status]="stage">{{ meta.label }}</span>
+                <span class="column-count" [attr.aria-label]="fullCount + ' milestones'">
+                  {{ fullCount < 10 ? '0' + fullCount : fullCount }}
+                </span>
+              </div>
+              <h2 [id]="'col-heading-' + stage" class="sr-only">{{ meta.label }}</h2>
+              <p class="column-desc">{{ meta.description }}</p>
+            </header>
+
+            <div class="column-lane">
+              @for (item of renderItems; track item.id; let idx = $index) {
+                @if (isDropSlotAt(stage, idx)) {
+                  <div
+                    class="drop-placeholder"
+                    [style.height.px]="activeDrag()?.unscaledHeight ?? 128"
+                    aria-hidden="true"
+                  ></div>
+                }
+
+                <article
+                  class="roadmap-card"
+                  [class.is-editable]="studioMode()"
+                  [class.is-settling]="settlingItemId() === item.id"
+                  [attr.data-card-id]="item.id"
+                  (pointerdown)="onCardPointerDown($event, item, false)"
+                  (click)="studioMode() ? openEdit(item) : null"
+                >
+                  <ng-container
+                    *ngTemplateOutlet="cardBody; context: { $implicit: item, interactive: true }"
+                  />
+
+                  @if (studioMode()) {
+                    <div class="card-studio-bar" (click)="$event.stopPropagation()">
+                      <div class="stage-steppers">
+                        <button
+                          type="button"
+                          class="stepper-btn"
+                          [disabled]="!canMovePrev(item.stage)"
+                          [attr.aria-label]="'Move ' + item.title + ' to previous stage'"
+                          title="Previous stage"
+                          (click)="stepStage(item, -1, $event)"
+                        >
+                          ←
+                        </button>
+                        <button
+                          type="button"
+                          class="stepper-btn"
+                          [disabled]="!canMoveNext(item.stage)"
+                          [attr.aria-label]="'Move ' + item.title + ' to next stage'"
+                          title="Next stage"
+                          (click)="stepStage(item, 1, $event)"
+                        >
+                          →
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        class="card-edit-btn"
+                        [attr.aria-label]="'Edit ' + item.title"
+                        (click)="openEdit(item, $event)"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  }
+                </article>
+              }
+
+              @if (isDropSlotAt(stage, renderItems.length)) {
+                <div
+                  class="drop-placeholder"
+                  [style.height.px]="activeDrag()?.unscaledHeight ?? 128"
+                  aria-hidden="true"
+                ></div>
+              }
+
+              @if (renderItems.length === 0 && !isDropSlotAt(stage, 0)) {
+                <div class="column-empty">
+                  <p>{{ meta.emptyHint }}</p>
+                </div>
+              }
+            </div>
+
+            @if (studioMode()) {
+              <div class="column-quick-add">
+                @if (quickAddStage() === stage) {
+                  <form
+                    class="quick-add-form"
+                    (ngSubmit)="submitQuickAdd(stage)"
+                    (keydown.escape)="cancelQuickAdd(); $event.stopPropagation()"
+                  >
+                    <input
+                      [id]="'quick-add-input-' + stage"
+                      type="text"
+                      class="quick-add-input"
+                      name="quickTitle"
+                      placeholder="Milestone title…"
+                      [ngModel]="quickAddTitle()"
+                      (ngModelChange)="quickAddTitle.set($event)"
+                      maxlength="140"
+                      required
+                      autofocus
+                    />
+                    <div class="quick-add-controls">
+                      <select
+                        [id]="'quick-add-project-' + stage"
+                        class="quick-add-select"
+                        name="quickProject"
+                        [ngModel]="quickAddProjectSlug()"
+                        (ngModelChange)="quickAddProjectSlug.set($event)"
+                        aria-label="Project"
+                      >
+                        @for (project of projects(); track project.slug) {
+                          <option [value]="project.slug">{{ project.name }}</option>
+                        }
+                      </select>
+                      <div class="quick-add-buttons">
+                        <button type="button" class="quick-cancel-btn" (click)="cancelQuickAdd()">
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          class="quick-save-btn"
+                          [disabled]="!quickAddTitle().trim()"
+                        >
+                          Add
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                } @else {
+                  <button
+                    [id]="'open-quick-add-' + stage"
+                    type="button"
+                    class="quick-add-trigger"
+                    (click)="openQuickAdd(stage)"
+                  >
+                    <span>+</span>
+                    <span>Add milestone</span>
+                  </button>
+                }
+              </div>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Floating drag preview following pointer or touch smoothly -->
@@ -223,9 +326,15 @@
   @if (drag.started) {
     <div
       class="drag-floating-preview"
-      [style.width.px]="drag.width"
+      [style.width.px]="drag.unscaledWidth"
       [style.transform]="
-        'translate3d(' + drag.currentX + 'px, ' + drag.currentY + 'px, 0) rotate(1deg) scale(1.025)'
+        'translate3d(' +
+        drag.currentX +
+        'px, ' +
+        drag.currentY +
+        'px, 0) scale(' +
+        drag.scale * 1.025 +
+        ') rotate(1deg)'
       "
       aria-hidden="true"
     >

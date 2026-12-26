@@ -211,6 +211,37 @@
             </tbody>
           </table>
         </div>
+
+        <div class="mobile-ticket-list" aria-label="Ticket queue cards">
+          @for (ticket of filteredTickets(); track ticket.id) {
+            <article class="mobile-ticket-card" (click)="openTicket(ticket)">
+              <div class="mobile-card-top">
+                <span class="mono-cell id-cell">{{ ticket.id }}</span>
+                <span class="mono-cell">{{ ticket.priority }}</span>
+                <span class="status-chip" [attr.data-status]="ticket.status">
+                  {{ statusLabels[ticket.status] }}
+                </span>
+              </div>
+              <div class="mobile-card-body">
+                <button
+                  type="button"
+                  class="row-title-btn mobile-card-title"
+                  (click)="openTicket(ticket); $event.stopPropagation()"
+                >
+                  {{ ticket.title }}
+                </button>
+                <span class="row-sub">
+                  {{ categoryLabels[ticket.category] }} ·
+                  {{ areaLabels[ticket.affected_area] }}
+                </span>
+              </div>
+              <div class="mobile-card-footer">
+                <span class="role-tag">{{ roleLabels[ticket.assigned_role] }}</span>
+                <span class="mono-cell muted-cell">{{ formatDate(ticket.updated_at) }}</span>
+              </div>
+            </article>
+          }
+        </div>
       }
     </section>
   } @else if (activeTab() === 'submissions') {
@@ -359,6 +390,39 @@
               }
             </tbody>
           </table>
+        </div>
+
+        <div class="mobile-user-list" aria-label="Users and roles cards">
+          @for (user of ticketService.users(); track user.uid) {
+            <article class="mobile-user-card">
+              <div class="mobile-user-top">
+                <strong>{{ user.displayName }}</strong>
+                <span class="role-tag" [class.is-admin]="user.role === 'admin'">
+                  {{ user.role === 'admin' ? 'Admin' : 'Viewer' }}
+                </span>
+              </div>
+              <div class="mobile-user-meta">
+                <span class="mono-cell mobile-user-email">{{ user.email }}</span>
+                <span class="mono-cell muted-cell">
+                  Last sign-in: {{ formatDate(user.lastLoginAt) }}
+                </span>
+              </div>
+              <div class="mobile-user-action">
+                @if (isProtectedOwner(user)) {
+                  <span class="owner-lock">Primary Owner (Protected)</span>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="ticketService.busy() || !canWriteLive()"
+                    (click)="toggleRole(user)"
+                  >
+                    {{ user.role === 'admin' ? 'Demote to Viewer' : 'Promote to Admin' }}
+                  </button>
+                }
+              </div>
+            </article>
+          }
         </div>
       }
     </section>

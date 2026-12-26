@@ -191,6 +191,38 @@
   border-top: 1px solid var(--border-hairline);
 }
 
+@media (max-width: 768px) {
+  .drawer-panel {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-left: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .drawer-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--bg-surface);
+  }
+
+  .drawer-close {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 16px prevents iOS Safari from auto-zooming on focus. */
+  .field-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 540px) {
   .field-row {
     grid-template-columns: 1fr;

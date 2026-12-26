@@ -1,5 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ElementRef, OnDestroy, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   ROADMAP_PRIORITY_LABELS,
@@ -19,6 +32,8 @@ export interface BoardMoveEvent {
   position: number;
 }
 
+type BoardZoomPreset = 'focus' | 'compact' | 'fit';
+
 interface ActiveDragState {
   item: RoadmapItem;
   pointerId: number;
@@ -28,8 +43,9 @@ interface ActiveDragState {
   offsetY: number;
   currentX: number;
   currentY: number;
-  width: number;
-  height: number;
+  scale: number;
+  unscaledWidth: number;
+  unscaledHeight: number;
   started: boolean;
   sourceStage: RoadmapStage;
 }
@@ -40,14 +56,21 @@ interface DropTargetState {
 }
 
 const DRAG_THRESHOLD_PX = 6;
+const DEFAULT_BOARD_WIDTH = 1040;
+const DEFAULT_BOARD_HEIGHT = 600;
 
 @Component({
   selector: 'app-roadmap-board',
   imports: [FormsModule, NgTemplateOutlet],
   templateUrl: './roadmap-board.html',
   styleUrl: './roadmap-board.css',
+  host: {
+    '(window:keydown)': 'handleKeydown($event)',
+  },
 })
 export class RoadmapBoard implements OnDestroy {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly boardViewport = viewChild<ElementRef<HTMLElement>>('boardViewport');
   private readonly boardRoot = viewChild<ElementRef<HTMLElement>>('boardRoot');
 
   readonly columns = input.required<Record<RoadmapStage, RoadmapItem[]>>();
@@ -55,13 +78,52 @@ export class RoadmapBoard implements OnDestroy {
   readonly projects = input.required<RoadmapProjectSummary[]>();
   readonly projectMap = input.required<Map<string, RoadmapProjectSummary>>();
   readonly studioMode = input<boolean>(false);
+  readonly isMobileViewport = input<boolean>(false);
 
   readonly itemMoved = output<BoardMoveEvent>();
   readonly itemSelected = output<RoadmapItem>();
   readonly quickCreated = output<RoadmapItemCreate>();
+  readonly toggleStudioRequested = output<void>();
 
   protected readonly stages = ROADMAP_STAGES;
   protected readonly stageMeta = ROADMAP_STAGE_META;
+
+  protected readonly zoomPreset = signal<BoardZoomPreset>('focus');
+  protected readonly expanded = signal(false);
+  protected readonly activeMobileStage = signal<RoadmapStage>('planned');
+  protected readonly viewportWidth = signal(390);
+  protected readonly boardNaturalWidth = signal(DEFAULT_BOARD_WIDTH);
+  protected readonly boardNaturalHeight = signal(DEFAULT_BOARD_HEIGHT);
+
+  protected readonly activeScale = computed(() => {
+    if (!this.isMobileViewport()) {
+      return 1;
+    }
+    const preset = this.zoomPreset();
+    if (preset === 'focus') {
+      return 1;
+    }
+    if (preset === 'compact') {
+      return 0.6;
+    }
+    return Math.max(
+      0.32,
+      Math.min(0.85, (this.viewportWidth() - 12) / Math.max(this.boardNaturalWidth(), 1)),
+    );
+  });
+
+  protected readonly isZoomedOut = computed(
+    () => this.isMobileViewport() && this.activeScale() < 0.99,
+  );
+  protected readonly scaledStageWidth = computed(() =>
+    Math.ceil(this.boardNaturalWidth() * this.activeScale()),
+  );
+  protected readonly scaledStageHeight = computed(() =>
+    Math.ceil(this.boardNaturalHeight() * this.activeScale()),
+  );
+  protected readonly showDragGrip = computed(
+    () => this.studioMode() && (!this.isMobileViewport() || this.isZoomedOut() || this.expanded()),
+  );
 
   protected readonly activeDrag = signal<ActiveDragState | null>(null);
   protected readonly dropTarget = signal<DropTargetState | null>(null);
@@ -76,11 +138,77 @@ export class RoadmapBoard implements OnDestroy {
   private readonly boundPointerUp = (event: PointerEvent) => this.handlePointerUp(event);
   private readonly boundPointerCancel = () => this.cancelDrag();
   private settleTimer: ReturnType<typeof setTimeout> | null = null;
+  private viewportObserver: ResizeObserver | null = null;
+  private boardObserver: ResizeObserver | null = null;
+  private observedViewportEl: HTMLElement | null = null;
+  private observedBoardEl: HTMLElement | null = null;
+  private previousBodyOverflow: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const viewport = this.boardViewport()?.nativeElement ?? null;
+      const root = this.boardRoot()?.nativeElement ?? null;
+      // Re-measure whenever layout mode, zoom preset, fullscreen toggle, or card data updates.
+      this.isMobileViewport();
+      this.zoomPreset();
+      this.expanded();
+      this.allItems();
+
+      this.syncObservers(viewport, root);
+      untracked(() => this.measureBoard());
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.disconnectObservers();
+    });
+  }
 
   ngOnDestroy(): void {
     this.detachGlobalListeners();
+    this.disconnectObservers();
+    this.restoreBodyOverflow();
     if (this.settleTimer) {
       clearTimeout(this.settleTimer);
+    }
+  }
+
+  protected handleKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || !this.expanded() || event.defaultPrevented) {
+      return;
+    }
+    // Leave fullscreen open if the editor drawer sits on top and is handling Escape.
+    if (typeof document !== 'undefined' && document.querySelector('app-roadmap-editor-drawer')) {
+      return;
+    }
+    this.setExpanded(false);
+  }
+
+  protected setZoomPreset(preset: BoardZoomPreset): void {
+    this.zoomPreset.set(preset);
+    this.measureBoard();
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => this.measureBoard());
+    }
+  }
+
+  protected toggleExpanded(): void {
+    this.setExpanded(!this.expanded());
+  }
+
+  protected scrollToStage(stage: RoadmapStage): void {
+    this.activeMobileStage.set(stage);
+    const viewport = this.boardViewport()?.nativeElement;
+    const column = viewport?.querySelector<HTMLElement>(`[data-drop-stage="${stage}"]`);
+    if (!viewport || !column) {
+      return;
+    }
+    const vpRect = viewport.getBoundingClientRect();
+    const colRect = column.getBoundingClientRect();
+    const targetLeft = Math.max(0, viewport.scrollLeft + (colRect.left - vpRect.left));
+    if (typeof viewport.scrollTo === 'function') {
+      viewport.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    } else {
+      viewport.scrollLeft = targetLeft;
     }
   }
 
@@ -140,7 +268,7 @@ export class RoadmapBoard implements OnDestroy {
       stage: nextStage,
       position: destCount,
     });
-    animateFlip(root, beforeRects);
+    animateFlip(root, beforeRects, undefined, this.activeScale());
   }
 
   protected openEdit(item: RoadmapItem, event?: MouseEvent): void {
@@ -179,6 +307,9 @@ export class RoadmapBoard implements OnDestroy {
     }
 
     const rect = cardEl.getBoundingClientRect();
+    const scale = this.activeScale();
+    const unscaledWidth = cardEl.offsetWidth || (scale > 0 ? rect.width / scale : rect.width);
+    const unscaledHeight = cardEl.offsetHeight || (scale > 0 ? rect.height / scale : rect.height);
 
     if (fromGrip) {
       event.preventDefault();
@@ -194,8 +325,9 @@ export class RoadmapBoard implements OnDestroy {
       offsetY: event.clientY - rect.top,
       currentX: rect.left,
       currentY: rect.top,
-      width: rect.width,
-      height: rect.height,
+      scale,
+      unscaledWidth,
+      unscaledHeight,
       started: fromGrip,
       sourceStage: item.stage,
     });
@@ -327,7 +459,12 @@ export class RoadmapBoard implements OnDestroy {
         this.settlingItemId.set(null);
       }, 420);
 
-      animateFlip(root, beforeRects, { id: draggedId, x: releaseX, y: releaseY });
+      animateFlip(
+        root,
+        beforeRects,
+        { id: draggedId, x: releaseX, y: releaseY },
+        this.activeScale(),
+      );
     }
   }
 
@@ -388,7 +525,7 @@ export class RoadmapBoard implements OnDestroy {
     if (!prev || prev.stage !== stage || prev.index !== nextIndex) {
       const beforeRects = captureCardRects(root);
       this.dropTarget.set({ stage, index: nextIndex });
-      animateFlip(root, beforeRects);
+      animateFlip(root, beforeRects, undefined, this.activeScale());
     }
   }
 
@@ -425,20 +562,142 @@ export class RoadmapBoard implements OnDestroy {
     const edgeMargin = 64;
     const scrollStep = 12;
 
+    const viewport = this.boardViewport()?.nativeElement;
+    if (this.expanded() && viewport) {
+      const rect = viewport.getBoundingClientRect();
+      if (viewport.scrollHeight > viewport.clientHeight) {
+        if (clientY < rect.top + edgeMargin) {
+          viewport.scrollTop -= scrollStep;
+        } else if (clientY > rect.bottom - edgeMargin) {
+          viewport.scrollTop += scrollStep;
+        }
+      }
+      if (viewport.scrollWidth > viewport.clientWidth) {
+        if (clientX < rect.left + edgeMargin) {
+          viewport.scrollLeft -= scrollStep;
+        } else if (clientX > rect.right - edgeMargin) {
+          viewport.scrollLeft += scrollStep;
+        }
+      }
+      return;
+    }
+
     if (clientY < edgeMargin) {
       window.scrollBy({ top: -scrollStep });
     } else if (clientY > window.innerHeight - edgeMargin) {
       window.scrollBy({ top: scrollStep });
     }
 
-    const root = this.boardRoot()?.nativeElement;
-    if (root && root.scrollWidth > root.clientWidth) {
-      const rect = root.getBoundingClientRect();
-      if (clientX < rect.left + edgeMargin) {
-        root.scrollLeft -= scrollStep;
-      } else if (clientX > rect.right - edgeMargin) {
-        root.scrollLeft += scrollStep;
+    if (viewport) {
+      const rect = viewport.getBoundingClientRect();
+      if (viewport.scrollWidth > viewport.clientWidth) {
+        if (clientX < rect.left + edgeMargin) {
+          viewport.scrollLeft -= scrollStep;
+        } else if (clientX > rect.right - edgeMargin) {
+          viewport.scrollLeft += scrollStep;
+        }
       }
+      if (viewport.scrollHeight > viewport.clientHeight) {
+        if (clientY < rect.top + edgeMargin) {
+          viewport.scrollTop -= scrollStep;
+        } else if (clientY > rect.bottom - edgeMargin) {
+          viewport.scrollTop += scrollStep;
+        }
+      }
+    }
+  }
+
+  private setExpanded(nextExpanded: boolean): void {
+    if (this.expanded() === nextExpanded) {
+      return;
+    }
+    this.expanded.set(nextExpanded);
+    if (typeof document !== 'undefined') {
+      if (nextExpanded) {
+        this.previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+      } else {
+        this.restoreBodyOverflow();
+      }
+    }
+    this.measureBoard();
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => this.measureBoard());
+    }
+  }
+
+  private restoreBodyOverflow(): void {
+    if (typeof document !== 'undefined' && this.previousBodyOverflow !== null) {
+      document.body.style.overflow = this.previousBodyOverflow;
+      this.previousBodyOverflow = null;
+    }
+  }
+
+  private syncObservers(viewport: HTMLElement | null, root: HTMLElement | null): void {
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    if (viewport !== this.observedViewportEl) {
+      this.viewportObserver?.disconnect();
+      this.viewportObserver = null;
+      this.observedViewportEl = viewport;
+      if (viewport) {
+        this.viewportObserver = new ResizeObserver(() => this.measureBoard());
+        this.viewportObserver.observe(viewport);
+      }
+    }
+
+    if (root !== this.observedBoardEl) {
+      this.boardObserver?.disconnect();
+      this.boardObserver = null;
+      this.observedBoardEl = root;
+      if (root) {
+        this.boardObserver = new ResizeObserver(() => this.measureBoard());
+        this.boardObserver.observe(root);
+      }
+    }
+  }
+
+  private disconnectObservers(): void {
+    this.viewportObserver?.disconnect();
+    this.viewportObserver = null;
+    this.observedViewportEl = null;
+
+    this.boardObserver?.disconnect();
+    this.boardObserver = null;
+    this.observedBoardEl = null;
+  }
+
+  private measureBoard(): void {
+    const viewport = this.boardViewport()?.nativeElement;
+    const nextViewportWidth =
+      viewport && viewport.clientWidth > 0
+        ? viewport.clientWidth
+        : typeof window !== 'undefined' && window.innerWidth > 0
+          ? window.innerWidth
+          : 390;
+
+    if (nextViewportWidth !== this.viewportWidth()) {
+      this.viewportWidth.set(nextViewportWidth);
+    }
+
+    const root = this.boardRoot()?.nativeElement;
+    if (!root) {
+      return;
+    }
+
+    // Only sample offsetWidth when scaled (where width is fixed to 1040px); otherwise focus mode's 84vw columns collapse natural width.
+    const nextWidth = this.isZoomedOut()
+      ? root.offsetWidth || DEFAULT_BOARD_WIDTH
+      : DEFAULT_BOARD_WIDTH;
+    const nextHeight = root.scrollHeight || root.offsetHeight || DEFAULT_BOARD_HEIGHT;
+
+    if (nextWidth > 0 && nextWidth !== this.boardNaturalWidth()) {
+      this.boardNaturalWidth.set(nextWidth);
+    }
+    if (nextHeight > 0 && nextHeight !== this.boardNaturalHeight()) {
+      this.boardNaturalHeight.set(nextHeight);
     }
   }
 

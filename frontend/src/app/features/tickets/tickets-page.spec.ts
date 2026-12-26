@@ -300,4 +300,61 @@ describe('TicketsPage', () => {
     );
     expect(host.querySelector('#copy-dispatch-btn')).not.toBeNull();
   });
+
+  it('renders mobile queue and admin user cards with working actions', async () => {
+    const authStub = makeAuthStub(
+      {
+        uid: 'owner-uid',
+        email: PRIMARY_OWNER_EMAIL,
+        emailVerified: true,
+        displayName: 'Michael Crespo',
+        photoURL: null,
+      },
+      true,
+    );
+    const serviceStub = makeTicketServiceStub({
+      users: MOCK_USERS,
+    });
+
+    await TestBed.configureTestingModule({
+      imports: [TicketsPage],
+      providers: [
+        { provide: AuthService, useValue: authStub },
+        { provide: TicketService, useValue: serviceStub },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(TicketsPage);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelectorAll('.mobile-ticket-card').length).toBe(2);
+
+    const statusSelect = host.querySelector('#filter-status-select') as HTMLSelectElement;
+    statusSelect.value = 'waiting_on_owner';
+    statusSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const filteredCards = host.querySelectorAll('.mobile-ticket-card');
+    expect(filteredCards.length).toBe(1);
+    (filteredCards[0] as HTMLElement).click();
+    fixture.detectChanges();
+    expect(host.querySelector('#detail-drawer-title')?.textContent).toContain(
+      'Update LinkedIn URL slug',
+    );
+
+    (host.querySelector('#tab-users-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const userCards = host.querySelectorAll('.mobile-user-card');
+    expect(userCards.length).toBe(MOCK_USERS.length);
+    expect(userCards[0].textContent).toContain('Primary Owner (Protected)');
+
+    const promoteBtn = Array.from(userCards[1].querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Promote to Admin'),
+    ) as HTMLButtonElement;
+    promoteBtn.click();
+    await fixture.whenStable();
+    expect(serviceStub.toggleUserRole).toHaveBeenCalledWith(MOCK_USERS[1]);
+  });
 });

@@ -90,12 +90,36 @@ describe('RoadmapPage', () => {
   let updateCalls: Array<{ id: string; payload: RoadmapItemUpdate }>;
   let deleteCalls: string[];
 
+  const originalMatchMedia = window.matchMedia;
+
+  function mockMobileViewport(matches: boolean): void {
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('max-width: 768px') ? matches : false,
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+  }
+
   beforeEach(() => {
     localStorage.removeItem('homebase-roadmap-studio');
     moveCalls = [];
     createCalls = [];
     updateCalls = [];
     deleteCalls = [];
+  });
+
+  afterEach(() => {
+    document.body.style.overflow = '';
+    if (originalMatchMedia) {
+      window.matchMedia = originalMatchMedia;
+    } else {
+      delete (window as { matchMedia?: typeof window.matchMedia }).matchMedia;
+    }
   });
 
   function createDefaultApiStub(board: RoadmapBoardResponse = createMockBoard()) {
@@ -593,5 +617,98 @@ describe('RoadmapPage', () => {
       'Demo board reset to published milestones.',
     );
     expect(writeCalls).toBe(0);
+  });
+
+  it('uses mobile Edit/Done labels, renders zoom and expand controls, and gates drag grips by zoom/expand state', async () => {
+    mockMobileViewport(true);
+
+    await TestBed.configureTestingModule({
+      imports: [RoadmapPage],
+      providers: [
+        { provide: STATIC_MODE, useValue: true },
+        { provide: RoadmapApiService, useValue: createDefaultApiStub() },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(RoadmapPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const studioToggle = host.querySelector('#studio-mode-toggle-btn') as HTMLButtonElement;
+    expect(studioToggle.textContent?.trim()).toBe('Edit');
+    expect(host.querySelector('.roadmap-lead')?.textContent).toContain('tap Edit');
+
+    expect(host.querySelector('#board-zoom-focus-btn')).not.toBeNull();
+    expect(host.querySelector('#board-zoom-compact-btn')).not.toBeNull();
+    expect(host.querySelector('#board-zoom-fit-btn')).not.toBeNull();
+    expect(host.querySelector('#board-expand-btn')).not.toBeNull();
+    expect(host.querySelectorAll('.stage-jump-pill').length).toBe(4);
+
+    // Enter Edit mode on mobile in default 100% Focus view: drag grips stay hidden.
+    studioToggle.click();
+    fixture.detectChanges();
+    expect(studioToggle.textContent?.trim()).toBe('Done');
+    expect(host.querySelectorAll('.drag-grip').length).toBe(0);
+
+    // 60% Compact view reveals drag grips and scales board.
+    const compactBtn = host.querySelector('#board-zoom-compact-btn') as HTMLButtonElement;
+    compactBtn.click();
+    fixture.detectChanges();
+    expect(compactBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelectorAll('.drag-grip').length).toBe(3);
+    expect(host.querySelector('.kanban-board')?.classList.contains('is-scaled')).toBe(true);
+    expect(host.querySelectorAll('.stage-jump-pill').length).toBe(0);
+
+    // Return to 100% Focus view: drag grips hide again.
+    (host.querySelector('#board-zoom-focus-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.drag-grip').length).toBe(0);
+
+    // Fit view applies .is-scaled with a scale(<1) transform and shows drag grips.
+    (host.querySelector('#board-zoom-fit-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const boardEl = host.querySelector('.kanban-board') as HTMLElement;
+    expect(boardEl.classList.contains('is-scaled')).toBe(true);
+    const scaleMatch = boardEl.style.transform.match(/scale\(([^)]+)\)/);
+    expect(scaleMatch).not.toBeNull();
+    expect(Number(scaleMatch?.[1])).toBeLessThan(1);
+    expect(host.querySelectorAll('.drag-grip').length).toBe(3);
+
+    // Return to 100% Focus view and open fullscreen Expand mode: drag grips show inside expanded shell.
+    (host.querySelector('#board-zoom-focus-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.drag-grip').length).toBe(0);
+
+    const expandBtn = host.querySelector('#board-expand-btn') as HTMLButtonElement;
+    expandBtn.click();
+    fixture.detectChanges();
+    const shellEl = host.querySelector('.board-shell') as HTMLElement;
+    expect(shellEl.classList.contains('is-expanded')).toBe(true);
+    expect(expandBtn.textContent?.trim()).toBe('Close');
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(host.querySelectorAll('.drag-grip').length).toBe(3);
+
+    // Toggle Edit/Done inside fullscreen.
+    const expandEditBtn = host.querySelector('#board-expand-edit-btn') as HTMLButtonElement;
+    expect(expandEditBtn.textContent?.trim()).toBe('Done');
+    expandEditBtn.click();
+    fixture.detectChanges();
+    expect(expandEditBtn.textContent?.trim()).toBe('Edit');
+    expect(studioToggle.textContent?.trim()).toBe('Edit');
+    expect(host.querySelectorAll('.drag-grip').length).toBe(0);
+
+    expandEditBtn.click();
+    fixture.detectChanges();
+    expect(expandEditBtn.textContent?.trim()).toBe('Done');
+    expect(host.querySelectorAll('.drag-grip').length).toBe(3);
+
+    // Close fullscreen via Escape and verify body overflow is restored.
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(shellEl.classList.contains('is-expanded')).toBe(false);
+    expect(expandBtn.textContent?.trim()).toBe('Expand');
+    expect(document.body.style.overflow).toBe('');
   });
 });
