@@ -7,9 +7,19 @@ export const routes: Routes = [
     loadComponent: () => import('./features/home/home-page').then((m) => m.HomePage),
   },
   {
+    path: 'projects',
+    title: 'Projects | Homebase Portfolio',
+    loadComponent: () => import('./features/projects/projects-page').then((m) => m.ProjectsPage),
+  },
+  {
     path: 'roadmap',
     title: 'Roadmap | Homebase Portfolio',
     loadComponent: () => import('./features/roadmap/roadmap-page').then((m) => m.RoadmapPage),
+  },
+  {
+    path: 'tickets',
+    title: 'IT Service Desk | Homebase Portfolio',
+    loadComponent: () => import('./features/tickets/tickets-page').then((m) => m.TicketsPage),
   },
   {
     path: 'about',

@@ -1,0 +1,195 @@
+<div class="drawer-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
+
+<aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="detail-drawer-title">
+  <header class="drawer-header">
+    <div>
+      <div class="id-row">
+        <span class="ticket-id">{{ ticket().id }}</span>
+        <span class="status-chip" [attr.data-status]="ticket().status">
+          {{ statusLabels[ticket().status] }}
+        </span>
+        <span class="priority-chip" [attr.data-priority]="ticket().priority">
+          {{ priorityLabels[ticket().priority] }}
+        </span>
+      </div>
+      <h2 id="detail-drawer-title" class="drawer-title">{{ ticket().title }}</h2>
+    </div>
+    <button
+      id="detail-close-btn"
+      type="button"
+      class="drawer-close"
+      aria-label="Close ticket details"
+      (click)="closed.emit()"
+    >
+      ×
+    </button>
+  </header>
+
+  <div class="drawer-content">
+    <p class="ticket-description">{{ ticket().description }}</p>
+
+    <dl class="meta-grid">
+      <div>
+        <dt>Assigned Role</dt>
+        <dd>{{ roleLabels[ticket().assigned_role] }} ({{ ticket().assigned_role }})</dd>
+      </div>
+      <div>
+        <dt>Category</dt>
+        <dd>{{ categoryLabels[ticket().category] }}</dd>
+      </div>
+      <div>
+        <dt>Affected Area</dt>
+        <dd>{{ areaLabels[ticket().affected_area] }}</dd>
+      </div>
+      <div>
+        <dt>Updated</dt>
+        <dd>{{ formatTimestamp(ticket().updated_at) }}</dd>
+      </div>
+    </dl>
+
+    @if (ticket().handoff_roles.length > 0) {
+      <div class="handoff-row">
+        <span class="meta-label">Handoff roles</span>
+        @for (hr of ticket().handoff_roles; track hr) {
+          <span class="tech-pill tech-pill-sm">{{ roleLabels[hr] }}</span>
+        }
+      </div>
+    }
+
+    @if (ticket().resolution_summary) {
+      <section class="resolution-box">
+        <span class="meta-label">Resolution Summary</span>
+        <p>{{ ticket().resolution_summary }}</p>
+      </section>
+    }
+
+    <section class="dispatch-box" aria-label="Team dispatch prompt">
+      <div class="dispatch-header">
+        <span class="meta-label">Antigravity Dispatch</span>
+        <button
+          id="copy-dispatch-btn"
+          type="button"
+          class="btn btn-secondary btn-compact"
+          (click)="copyDispatchPrompt()"
+        >
+          Copy Team Dispatch Prompt
+        </button>
+      </div>
+      @if (copyFeedback(); as feedback) {
+        <p id="dispatch-toast" class="copy-toast" role="status">{{ feedback }}</p>
+      }
+      <pre class="prompt-preview">{{ dispatchPrompt() }}</pre>
+    </section>
+
+    @if (isAdmin() && canWrite()) {
+      <section class="admin-panel" aria-label="Admin ticket controls">
+        <span class="meta-label">Admin Triage Controls</span>
+        <div class="control-row">
+          <label class="field-group">
+            <span class="sub-label">Status</span>
+            <select
+              id="detail-status-select"
+              class="field-input"
+              [value]="draftStatus()"
+              (change)="onStatusChange($event)"
+            >
+              @for (s of statuses; track s) {
+                <option [value]="s">{{ statusLabels[s] }}</option>
+              }
+            </select>
+          </label>
+          <label class="field-group">
+            <span class="sub-label">Assigned Role</span>
+            <select
+              id="detail-role-select"
+              class="field-input"
+              [value]="draftRole()"
+              (change)="onRoleChange($event)"
+            >
+              @for (r of roles; track r) {
+                <option [value]="r">{{ roleLabels[r] }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <label class="field-group">
+          <span class="sub-label">Resolution Summary</span>
+          <textarea
+            id="detail-resolution-input"
+            class="field-input"
+            rows="2"
+            [attr.maxlength]="limits.resolutionMax"
+            [value]="draftResolution()"
+            (input)="onResolutionInput($event)"
+            placeholder="Summarize the fix or outcome"
+          ></textarea>
+        </label>
+
+        <div class="admin-actions">
+          <button
+            id="detail-save-btn"
+            type="button"
+            class="btn btn-secondary btn-compact"
+            [disabled]="busy()"
+            (click)="saveChanges()"
+          >
+            Save Changes
+          </button>
+          <button
+            id="detail-resolve-btn"
+            type="button"
+            class="btn btn-primary btn-compact"
+            [disabled]="busy()"
+            (click)="markResolved()"
+          >
+            Resolve Ticket
+          </button>
+        </div>
+      </section>
+    }
+
+    <section class="notes-section" aria-label="Work notes timeline">
+      <span class="meta-label">Work Notes ({{ ticket().work_notes.length }})</span>
+
+      @if (ticket().work_notes.length === 0) {
+        <p class="empty-notes">No work notes recorded yet.</p>
+      } @else {
+        <ol class="notes-list">
+          @for (note of ticket().work_notes; track note.id) {
+            <li class="note-card">
+              <div class="note-meta">
+                <strong>{{ note.author }}</strong>
+                <span class="tech-pill tech-pill-sm">{{ noteRoleLabels[note.author_role] }}</span>
+                <span class="note-time">{{ formatTimestamp(note.created_at) }}</span>
+              </div>
+              <p class="note-body">{{ note.body }}</p>
+            </li>
+          }
+        </ol>
+      }
+
+      @if (isAdmin() && canWrite()) {
+        <form class="note-composer" (submit)="submitNote($event)">
+          <textarea
+            id="detail-note-input"
+            class="field-input"
+            rows="2"
+            [attr.maxlength]="limits.workNoteMax"
+            [value]="draftNote()"
+            (input)="onNoteInput($event)"
+            placeholder="Add a work note or handoff update..."
+          ></textarea>
+          <button
+            id="detail-add-note-btn"
+            type="submit"
+            class="btn btn-secondary btn-compact"
+            [disabled]="busy() || !draftNote().trim()"
+          >
+            Add Work Note
+          </button>
+        </form>
+      }
+    </section>
+  </div>
+</aside>

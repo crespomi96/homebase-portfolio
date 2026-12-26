@@ -1,0 +1,181 @@
+<div class="drawer-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
+
+<aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="intake-drawer-title">
+  <header class="drawer-header">
+    <div>
+      <span class="eyebrow">{{ isAdmin() ? 'Admin Intake' : 'Visitor Submission' }}</span>
+      <h2 id="intake-drawer-title" class="drawer-title">
+        {{ isAdmin() ? 'Create Official Ticket' : 'Submit a Request' }}
+      </h2>
+    </div>
+    <button
+      id="intake-close-btn"
+      type="button"
+      class="drawer-close"
+      aria-label="Close intake drawer"
+      (click)="closed.emit()"
+    >
+      ×
+    </button>
+  </header>
+
+  @if (!signedIn()) {
+    <div class="drawer-body">
+      <div class="signin-callout">
+        <h3>Sign in to submit privately</h3>
+        <p>
+          Browse the public ticket queue anytime without signing in. To submit a bug report or idea
+          into the private moderated inbox, sign in with Google.
+        </p>
+        @if (firebaseConfigured()) {
+          <button
+            id="intake-signin-btn"
+            type="button"
+            class="btn btn-primary"
+            (click)="signInRequested.emit()"
+          >
+            Sign in with Google
+          </button>
+        } @else {
+          <p class="muted-note">
+            Google Sign-In is currently unavailable because Firebase is unconfigured in this build.
+          </p>
+        }
+      </div>
+    </div>
+  } @else {
+    <form class="drawer-form" (submit)="onSubmit($event)">
+      @if (!isAdmin()) {
+        <p class="moderation-note">
+          Submissions go into a private review inbox visible only to you and site admins. Once
+          reviewed, an admin can promote it to the public queue.
+        </p>
+      }
+
+      <div class="field-group">
+        <label for="intake-title" class="field-label">Title</label>
+        <input
+          id="intake-title"
+          type="text"
+          class="field-input"
+          [value]="title()"
+          (input)="onTitleInput($event)"
+          [attr.maxlength]="limits.titleMax"
+          placeholder="Short summary of the bug, update, or idea"
+          required
+        />
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label for="intake-category" class="field-label">Category</label>
+          <select
+            id="intake-category"
+            class="field-input"
+            [value]="category()"
+            (change)="onCategoryChange($event)"
+          >
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ categoryLabels[cat] }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="intake-area" class="field-label">Affected Area</label>
+          <select
+            id="intake-area"
+            class="field-input"
+            [value]="affectedArea()"
+            (change)="onAreaChange($event)"
+          >
+            @for (area of areas; track area) {
+              <option [value]="area">{{ areaLabels[area] }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label for="intake-priority" class="field-label">Priority</label>
+          <select
+            id="intake-priority"
+            class="field-input"
+            [value]="priority()"
+            (change)="onPriorityChange($event)"
+          >
+            @for (p of priorities; track p) {
+              <option [value]="p">{{ priorityLabels[p] }}</option>
+            }
+          </select>
+        </div>
+
+        @if (isAdmin()) {
+          <div class="field-group">
+            <label for="intake-role-override" class="field-label">Manual Override</label>
+            <select
+              id="intake-role-override"
+              class="field-input"
+              [value]="roleOverride()"
+              (change)="onRoleOverrideChange($event)"
+            >
+              <option value="">Auto-route (Recommended)</option>
+              @for (r of roles; track r) {
+                <option [value]="r">{{ roleLabels[r] }} ({{ r }})</option>
+              }
+            </select>
+          </div>
+        }
+      </div>
+
+      <div class="field-group">
+        <label for="intake-description" class="field-label">Description</label>
+        <textarea
+          id="intake-description"
+          class="field-input field-textarea"
+          [value]="description()"
+          (input)="onDescriptionInput($event)"
+          [attr.maxlength]="limits.descriptionMax"
+          rows="4"
+          placeholder="Include what happened, which page was affected, or what you would like improved."
+          required
+        ></textarea>
+      </div>
+
+      <section class="routing-preview" aria-label="Auto-routing preview">
+        <div class="preview-header">
+          <span class="field-label">Live Auto-Triage Preview</span>
+          <span class="role-badge">
+            {{ roleLabels[effectiveRole()] }} ({{ effectiveRole() }})
+          </span>
+        </div>
+        <p class="preview-reason">{{ routingPreview().reason }}</p>
+        @if (routingPreview().handoff_roles.length > 0) {
+          <div class="handoff-list">
+            <span class="handoff-label">Suggested handoff:</span>
+            @for (hr of routingPreview().handoff_roles; track hr) {
+              <span class="tech-pill tech-pill-sm">{{ roleLabels[hr] }}</span>
+            }
+          </div>
+        }
+      </section>
+
+      @if (validationError() || submitError(); as err) {
+        <p class="form-error" role="alert">{{ err }}</p>
+      }
+
+      <footer class="drawer-footer">
+        <button type="button" class="btn btn-secondary" (click)="closed.emit()">Cancel</button>
+        <button
+          id="intake-submit-btn"
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="busy() || !firebaseConfigured()"
+        >
+          {{ busy() ? 'Saving...' : isAdmin() ? 'Create Ticket' : 'Submit for Review' }}
+        </button>
+      </footer>
+    </form>
+  }
+</aside>

@@ -1,0 +1,380 @@
+<section class="tickets-page container" aria-labelledby="tickets-heading">
+  <header class="desk-header">
+    <div>
+      <span class="eyebrow">IT Service Desk</span>
+      <h1 id="tickets-heading" class="display-title desk-title">Homebase Ticketing System</h1>
+      <p class="desk-lead">
+        Track bugs, copy updates, security checks, and roadmap requests with deterministic
+        auto-triage routing across all six Homebase roles.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <span class="source-pill" [class.is-live]="canWriteLive()">
+        {{ canWriteLive() ? 'Live Firestore' : 'Read-only Snapshot' }}
+      </span>
+      <button id="open-intake-btn" type="button" class="btn btn-primary" (click)="openIntake()">
+        {{ auth.isAdmin() ? '+ New Ticket' : '+ Submit Request' }}
+      </button>
+    </div>
+  </header>
+
+  @if (notice(); as n) {
+    <div class="notice-bar" [class.is-error]="n.isError" role="status">
+      <span>{{ n.text }}</span>
+      <button type="button" class="notice-close" (click)="dismissNotice()" aria-label="Dismiss">
+        ×
+      </button>
+    </div>
+  }
+
+  @if (ticketService.errorMessage(); as err) {
+    <div class="notice-bar" role="status">
+      <span>{{ err }}</span>
+    </div>
+  }
+
+  <dl class="stats-strip" aria-label="Service desk summary">
+    <div class="stat-card">
+      <dt>Open</dt>
+      <dd id="stat-open">{{ openCount() }}</dd>
+    </div>
+    <div class="stat-card is-warning">
+      <dt>Blocked / Waiting on Owner</dt>
+      <dd id="stat-waiting">{{ waitingCount() }}</dd>
+    </div>
+    <div class="stat-card is-live">
+      <dt>Resolved</dt>
+      <dd id="stat-resolved">{{ resolvedCount() }}</dd>
+    </div>
+    <div class="stat-card">
+      <dt>{{ auth.isAdmin() ? 'Pending Review' : 'My Submissions' }}</dt>
+      <dd id="stat-submissions">
+        {{ auth.isAdmin() ? pendingSubmissionsCount() : ticketService.submissions().length }}
+      </dd>
+    </div>
+  </dl>
+
+  <nav class="desk-tabs" aria-label="Service desk sections">
+    <button
+      id="tab-queue-btn"
+      type="button"
+      class="tab-btn"
+      [class.is-active]="activeTab() === 'queue'"
+      (click)="setTab('queue')"
+    >
+      Queue ({{ ticketService.tickets().length }})
+    </button>
+    <button
+      id="tab-submissions-btn"
+      type="button"
+      class="tab-btn"
+      [class.is-active]="activeTab() === 'submissions'"
+      (click)="setTab('submissions')"
+    >
+      Visitor Submissions
+      @if (ticketService.submissions().length > 0) {
+        <span class="tab-count">{{ ticketService.submissions().length }}</span>
+      }
+    </button>
+    @if (auth.isAdmin()) {
+      <button
+        id="tab-users-btn"
+        type="button"
+        class="tab-btn"
+        [class.is-active]="activeTab() === 'users'"
+        (click)="setTab('users')"
+      >
+        Users &amp; Roles ({{ ticketService.users().length }})
+      </button>
+    }
+  </nav>
+
+  @if (activeTab() === 'queue') {
+    <section class="tab-panel" aria-label="Public ticket queue">
+      <div class="filters-bar">
+        <input
+          id="ticket-search-input"
+          type="search"
+          class="filter-input search-input"
+          placeholder="Search ID, title, or keyword..."
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+        <select
+          id="filter-role-select"
+          class="filter-input"
+          aria-label="Filter by role"
+          [value]="roleFilter()"
+          (change)="onRoleFilterChange($event)"
+        >
+          <option value="all">All Roles</option>
+          @for (r of roles; track r) {
+            <option [value]="r">{{ roleLabels[r] }}</option>
+          }
+        </select>
+        <select
+          id="filter-status-select"
+          class="filter-input"
+          aria-label="Filter by status"
+          [value]="statusFilter()"
+          (change)="onStatusFilterChange($event)"
+        >
+          <option value="all">All Statuses</option>
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ statusLabels[s] }}</option>
+          }
+        </select>
+        <select
+          id="filter-priority-select"
+          class="filter-input"
+          aria-label="Filter by priority"
+          [value]="priorityFilter()"
+          (change)="onPriorityFilterChange($event)"
+        >
+          <option value="all">All Priorities</option>
+          @for (p of priorities; track p) {
+            <option [value]="p">{{ priorityLabels[p] }}</option>
+          }
+        </select>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="resetFilters()">
+          Reset
+        </button>
+      </div>
+
+      @if (ticketService.loading()) {
+        <div class="skeleton-stack">
+          <div class="skeleton-block sk-row"></div>
+          <div class="skeleton-block sk-row"></div>
+          <div class="skeleton-block sk-row"></div>
+        </div>
+      } @else if (filteredTickets().length === 0) {
+        <div class="empty-state">
+          <p>No tickets match your current filters.</p>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="resetFilters()">
+            Clear filters
+          </button>
+        </div>
+      } @else {
+        <div class="ticket-table-wrap">
+          <table class="desk-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Summary</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Assigned Role</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ticket of filteredTickets(); track ticket.id) {
+                <tr class="ticket-row" (click)="openTicket(ticket)">
+                  <td class="mono-cell id-cell">{{ ticket.id }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="row-title-btn"
+                      (click)="openTicket(ticket); $event.stopPropagation()"
+                    >
+                      {{ ticket.title }}
+                    </button>
+                    <span class="row-sub">
+                      {{ categoryLabels[ticket.category] }} ·
+                      {{ areaLabels[ticket.affected_area] }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-chip" [attr.data-status]="ticket.status">
+                      {{ statusLabels[ticket.status] }}
+                    </span>
+                  </td>
+                  <td class="mono-cell">{{ ticket.priority }}</td>
+                  <td>
+                    <span class="role-tag">{{ roleLabels[ticket.assigned_role] }}</span>
+                  </td>
+                  <td class="mono-cell muted-cell">{{ formatDate(ticket.updated_at) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  } @else if (activeTab() === 'submissions') {
+    <section class="tab-panel" aria-label="Moderated visitor submissions">
+      @if (!auth.user()) {
+        <div class="empty-state">
+          <div>
+            <p class="empty-title">Private Visitor Inbox</p>
+            <p class="empty-copy">
+              Sign in with Google to submit requests and track their review status privately.
+            </p>
+          </div>
+          @if (auth.firebaseConfigured()) {
+            <button type="button" class="btn btn-primary btn-sm" (click)="handleSignIn()">
+              Sign in with Google
+            </button>
+          }
+        </div>
+      } @else if (ticketService.submissions().length === 0) {
+        <div class="empty-state">
+          <div>
+            <p class="empty-title">
+              {{ auth.isAdmin() ? 'No visitor submissions yet' : 'You have no submissions yet' }}
+            </p>
+            <p class="empty-copy">
+              {{
+                auth.isAdmin()
+                  ? 'Visitor requests sent through the intake drawer will appear here for triage.'
+                  : 'Use Submit Request to send a private bug report, copy fix, or feature idea.'
+              }}
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" (click)="openIntake()">
+            + Submit Request
+          </button>
+        </div>
+      } @else {
+        <div class="submission-list">
+          @for (sub of ticketService.submissions(); track sub.id) {
+            <article class="submission-card">
+              <div class="sub-header">
+                <div class="sub-badges">
+                  <span class="status-chip" [attr.data-status]="sub.status">
+                    {{ subStatusLabels[sub.status] }}
+                  </span>
+                  <span class="mono-cell">{{ sub.priority }}</span>
+                  <span class="role-tag">Suggested: {{ roleLabels[sub.suggested_role] }}</span>
+                </div>
+                <span class="mono-cell muted-cell">{{ formatDate(sub.created_at) }}</span>
+              </div>
+
+              <h3 class="sub-title">{{ sub.title }}</h3>
+              <p class="sub-desc">{{ sub.description }}</p>
+              <p class="sub-meta">
+                Submitted by {{ sub.submittedByName }}
+                @if (auth.isAdmin()) {
+                  <span>({{ sub.submittedByEmail }})</span>
+                }
+                · {{ categoryLabels[sub.category] }} · {{ areaLabels[sub.affected_area] }}
+              </p>
+
+              @if (sub.promoted_ticket_id) {
+                <p class="sub-note">Promoted to official ticket {{ sub.promoted_ticket_id }}.</p>
+              }
+              @if (sub.reviewer_note) {
+                <p class="sub-note">Reviewer note: {{ sub.reviewer_note }}</p>
+              }
+
+              @if (auth.isAdmin() && sub.status === 'pending' && canWriteLive()) {
+                <div class="mod-controls">
+                  <input
+                    type="text"
+                    class="filter-input mod-note-input"
+                    [attr.maxlength]="limits.reviewerNoteMax"
+                    [value]="reviewerNotes()[sub.id] ?? ''"
+                    (input)="onReviewerNoteInput(sub.id, $event)"
+                    placeholder="Optional reviewer note..."
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    [disabled]="ticketService.busy()"
+                    (click)="promoteSubmission(sub)"
+                  >
+                    Promote to Official Ticket
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="ticketService.busy()"
+                    (click)="dismissSubmission(sub)"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              }
+            </article>
+          }
+        </div>
+      }
+    </section>
+  } @else if (activeTab() === 'users' && auth.isAdmin()) {
+    <section class="tab-panel" aria-label="Users and role management">
+      @if (ticketService.users().length === 0) {
+        <div class="empty-state">
+          <p>No signed-in user profiles loaded yet.</p>
+        </div>
+      } @else {
+        <div class="ticket-table-wrap">
+          <table class="desk-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Last Sign-In</th>
+                <th>Access</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of ticketService.users(); track user.uid) {
+                <tr>
+                  <td>{{ user.displayName }}</td>
+                  <td class="mono-cell">{{ user.email }}</td>
+                  <td>
+                    <span class="role-tag" [class.is-admin]="user.role === 'admin'">
+                      {{ user.role === 'admin' ? 'Admin' : 'Viewer' }}
+                    </span>
+                  </td>
+                  <td class="mono-cell muted-cell">{{ formatDate(user.lastLoginAt) }}</td>
+                  <td>
+                    @if (isProtectedOwner(user)) {
+                      <span class="owner-lock">Primary Owner (Protected)</span>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        [disabled]="ticketService.busy() || !canWriteLive()"
+                        (click)="toggleRole(user)"
+                      >
+                        {{ user.role === 'admin' ? 'Demote to Viewer' : 'Promote to Admin' }}
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  @if (intakeOpen()) {
+    <app-ticket-intake-drawer
+      [signedIn]="auth.user() !== null"
+      [isAdmin]="auth.isAdmin()"
+      [firebaseConfigured]="auth.firebaseConfigured()"
+      [busy]="ticketService.busy()"
+      [submitError]="intakeError()"
+      (closed)="closeIntake()"
+      (submitted)="handleIntakeSubmit($event)"
+      (signInRequested)="handleSignIn()"
+    />
+  }
+
+  @if (selectedTicket(); as active) {
+    <app-ticket-detail-drawer
+      [ticket]="active"
+      [isAdmin]="auth.isAdmin()"
+      [canWrite]="canWriteLive()"
+      [busy]="ticketService.busy()"
+      (closed)="closeTicket()"
+      (ticketUpdated)="handleTicketUpdate($event)"
+      (workNoteAdded)="handleWorkNoteAdd($event)"
+    />
+  }
+</section>
