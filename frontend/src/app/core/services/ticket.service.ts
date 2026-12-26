@@ -36,6 +36,7 @@ export class TicketService {
   readonly submissions = signal<Submission[]>([]);
   readonly users = signal<UserProfile[]>([]);
   readonly dataSource = signal<TicketDataSource>('static-snapshot');
+  readonly firestoreEmpty = signal(false);
   readonly loading = signal(true);
   readonly errorMessage = signal<string | null>(null);
   readonly busy = signal(false);
@@ -83,10 +84,18 @@ export class TicketService {
           }));
           const firstLiveEmission = !this.firestoreActive;
           this.firestoreActive = true;
-          this.tickets.set(rows);
-          this.dataSource.set('firestore');
-          this.loading.set(false);
-          this.errorMessage.set(null);
+          if (rows.length === 0) {
+            this.firestoreEmpty.set(true);
+            void this.loadStaticSnapshot(
+              'Live Firestore queue has no tickets yet. Showing the seeded audit examples below.',
+            );
+          } else {
+            this.firestoreEmpty.set(false);
+            this.tickets.set(rows);
+            this.dataSource.set('firestore');
+            this.loading.set(false);
+            this.errorMessage.set(null);
+          }
           if (firstLiveEmission && this.auth.authReady()) {
             void this.syncScopedListeners(this.auth.user()?.uid ?? null, this.auth.isAdmin());
           }
@@ -340,6 +349,36 @@ export class TicketService {
         reviewer_note: reviewerNote.trim().slice(0, TICKET_LIMITS.reviewerNoteMax) || null,
         updated_at: new Date().toISOString(),
       });
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async seedFromSnapshot(): Promise<number> {
+    this.assertAdmin();
+    const runtime = await this.requireRuntime();
+    const firestoreSdk = await import('firebase/firestore');
+    const response = await firstValueFrom(
+      this.http.get<TicketSnapshotResponse>('/api-static/tickets.json'),
+    );
+    const items = response.items ?? [];
+    if (items.length === 0) {
+      return 0;
+    }
+
+    const batch = firestoreSdk.writeBatch(runtime.db);
+    for (const item of items) {
+      const payload: Ticket = {
+        ...item,
+        source_submission_id: item.source_submission_id ?? null,
+      };
+      batch.set(firestoreSdk.doc(runtime.db, 'tickets', item.id), payload);
+    }
+
+    this.busy.set(true);
+    try {
+      await batch.commit();
+      return items.length;
     } finally {
       this.busy.set(false);
     }

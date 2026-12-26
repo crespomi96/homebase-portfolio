@@ -111,14 +111,17 @@ function makeTicketServiceStub(overrides?: {
   submissions?: Submission[];
   users?: UserProfile[];
   dataSource?: 'firestore' | 'static-snapshot';
+  firestoreEmpty?: boolean;
+  errorMessage?: string | null;
 }) {
   return {
     tickets: signal(overrides?.tickets ?? SEED_TICKETS),
     submissions: signal(overrides?.submissions ?? []),
     users: signal(overrides?.users ?? []),
     dataSource: signal<'firestore' | 'static-snapshot'>(overrides?.dataSource ?? 'firestore'),
+    firestoreEmpty: signal(overrides?.firestoreEmpty ?? false),
     loading: signal(false),
-    errorMessage: signal<string | null>(null),
+    errorMessage: signal<string | null>(overrides?.errorMessage ?? null),
     busy: signal(false),
     connect: vi.fn(async () => undefined),
     createTicket: vi.fn(async () => SEED_TICKETS[0]),
@@ -127,6 +130,7 @@ function makeTicketServiceStub(overrides?: {
     addWorkNote: vi.fn(async () => undefined),
     promoteSubmission: vi.fn(async () => SEED_TICKETS[0]),
     dismissSubmission: vi.fn(async () => undefined),
+    seedFromSnapshot: vi.fn(async () => SEED_TICKETS.length),
     toggleUserRole: vi.fn(async () => undefined),
   };
 }

@@ -31,6 +31,17 @@
   @if (ticketService.errorMessage(); as err) {
     <div class="notice-bar" role="status">
       <span>{{ err }}</span>
+      @if (auth.isAdmin() && ticketService.firestoreEmpty()) {
+        <button
+          id="seed-firestore-btn"
+          type="button"
+          class="btn btn-primary btn-sm"
+          [disabled]="ticketService.busy()"
+          (click)="seedAuditTickets()"
+        >
+          Seed Example Tickets
+        </button>
+      }
     </div>
   }
 

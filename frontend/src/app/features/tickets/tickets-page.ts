@@ -254,6 +254,18 @@ export class TicketsPage implements OnInit {
     return user.email.trim().toLowerCase() === PRIMARY_OWNER_EMAIL;
   }
 
+  protected async seedAuditTickets(): Promise<void> {
+    try {
+      const count = await this.ticketService.seedFromSnapshot();
+      this.showNotice(`Seeded ${count} audit tickets into live Cloud Firestore.`, false);
+    } catch (error) {
+      this.showNotice(
+        error instanceof Error ? error.message : 'Could not seed Firestore tickets right now.',
+        true,
+      );
+    }
+  }
+
   protected async toggleRole(user: UserProfile): Promise<void> {
     try {
       await this.ticketService.toggleUserRole(user);
