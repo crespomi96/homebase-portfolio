@@ -63,7 +63,9 @@
                       (change)="onStageSelect(item, $event)"
                     >
                       @for (stage of stages; track stage) {
-                        <option [value]="stage">{{ stageMeta[stage].label }}</option>
+                        <option [value]="stage" [selected]="stage === item.stage">
+                          {{ stageMeta[stage].label }}
+                        </option>
                       }
                     </select>
                   } @else {

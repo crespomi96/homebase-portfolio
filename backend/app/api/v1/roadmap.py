@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from app.core.config import Settings, get_settings
 from app.schemas.roadmap import (
     RoadmapBoardResponse,
     RoadmapItem,
@@ -9,6 +10,14 @@ from app.schemas.roadmap import (
 from app.services.roadmap_service import RoadmapService, get_roadmap_service
 
 router = APIRouter(prefix="/roadmap", tags=["roadmap"])
+
+
+def require_roadmap_writable(settings: Settings = Depends(get_settings)) -> None:
+    if not settings.is_roadmap_writable:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Roadmap edits are disabled in production read-only mode.",
+        )
 
 
 def _item_not_found(item_id: str) -> HTTPException:
@@ -42,6 +51,7 @@ def get_roadmap_board(
     "/items",
     response_model=RoadmapItem,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_roadmap_writable)],
     summary="Create a new Roadmap milestone",
 )
 def create_roadmap_item(
@@ -54,6 +64,7 @@ def create_roadmap_item(
 @router.patch(
     "/items/{item_id}",
     response_model=RoadmapItem,
+    dependencies=[Depends(require_roadmap_writable)],
     summary="Update an existing Roadmap milestone",
 )
 def update_roadmap_item(
@@ -70,6 +81,7 @@ def update_roadmap_item(
 @router.patch(
     "/items/{item_id}/move",
     response_model=RoadmapBoardResponse,
+    dependencies=[Depends(require_roadmap_writable)],
     summary="Move or reorder a Roadmap milestone across or within columns",
 )
 def move_roadmap_item(
@@ -86,6 +98,7 @@ def move_roadmap_item(
 @router.delete(
     "/items/{item_id}",
     status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_roadmap_writable)],
     summary="Delete a Roadmap milestone",
 )
 def delete_roadmap_item(

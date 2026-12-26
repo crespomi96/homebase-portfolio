@@ -16,6 +16,13 @@ class Settings(BaseSettings):
         "http://127.0.0.1:4200",
     ]
     data_dir: Path = BACKEND_ROOT / "data"
+    roadmap_writes_enabled: bool | None = None
+
+    @property
+    def is_roadmap_writable(self) -> bool:
+        if self.roadmap_writes_enabled is not None:
+            return self.roadmap_writes_enabled
+        return self.app_env.strip().lower() != "production"
 
     model_config = SettingsConfigDict(
         env_file=BACKEND_ROOT / ".env",

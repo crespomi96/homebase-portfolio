@@ -42,11 +42,13 @@
           id="editor-project-select"
           name="project"
           class="field-input"
-          [ngModel]="projectSlug()"
-          (ngModelChange)="projectSlug.set($event)"
+          [value]="projectSlug()"
+          (change)="onProjectSelect($event)"
         >
           @for (project of projects(); track project.slug) {
-            <option [value]="project.slug">{{ project.name }}</option>
+            <option [value]="project.slug" [selected]="project.slug === projectSlug()">
+              {{ project.name }}
+            </option>
           }
         </select>
       </label>
@@ -57,11 +59,13 @@
           id="editor-stage-select"
           name="stage"
           class="field-input"
-          [ngModel]="stage()"
-          (ngModelChange)="stage.set($event)"
+          [value]="stage()"
+          (change)="onStageSelect($event)"
         >
           @for (stageKey of stages; track stageKey) {
-            <option [value]="stageKey">{{ stageMeta[stageKey].label }}</option>
+            <option [value]="stageKey" [selected]="stageKey === stage()">
+              {{ stageMeta[stageKey].label }}
+            </option>
           }
         </select>
       </label>

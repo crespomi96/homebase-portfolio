@@ -87,6 +87,14 @@ export class RoadmapEditorDrawer implements OnInit {
     }
   }
 
+  protected onProjectSelect(event: Event): void {
+    this.projectSlug.set((event.target as HTMLSelectElement).value);
+  }
+
+  protected onStageSelect(event: Event): void {
+    this.stage.set((event.target as HTMLSelectElement).value as RoadmapStage);
+  }
+
   protected handleDelete(): void {
     const existing = this.item();
     if (!existing) {

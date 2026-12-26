@@ -18,6 +18,7 @@ frontend/public/api-static/
 # Firebase local cache
 .firebase/
 .firebaserc
+firebase-debug*.log
 
 # Editor / OS
 .DS_Store

@@ -1,122 +1,156 @@
 [
   {
-    "id": "rm-01",
-    "title": "Unified shift & payout ledger",
-    "summary": "Log shifts, platform earnings, and expenses across multiple gig apps with automatic weekly summaries.",
-    "project_slug": "gig-tracker",
-    "stage": "shipped",
-    "priority": "high",
-    "position": 0,
-    "tags": ["Google Sheets", "Google Antigravity"],
-    "target_label": "v1.0 Shipped",
-    "updated_at": "2026-12-10T18:00:00Z"
-  },
-  {
-    "id": "rm-02",
-    "title": "Light & dark portfolio theme shell",
-    "summary": "Set up Inter + JetBrains Mono typography, CSS theme tokens, and FastAPI catalog endpoints.",
-    "project_slug": "homebase-portfolio",
-    "stage": "shipped",
-    "priority": "medium",
-    "position": 1,
-    "tags": ["Angular", "CSS", "FastAPI"],
-    "target_label": "Phase 1",
-    "updated_at": "2026-12-14T20:30:00Z"
-  },
-  {
-    "id": "rm-03",
-    "title": "Stage-by-stage interview pipeline & follow-up reminders",
-    "summary": "Track applications from saved leads through final interviews with timely follow-up prompts and role notes.",
-    "project_slug": "job-application-tracker",
-    "stage": "building",
-    "priority": "high",
-    "position": 0,
-    "tags": ["Google Sheets", "Google Antigravity", "Gmail"],
-    "target_label": "Active Sprint",
-    "updated_at": "2026-12-22T16:15:00Z"
-  },
-  {
-    "id": "rm-04",
-    "title": "Kanban board & list roadmap workspace",
-    "summary": "Interactive roadmap with pointer drag-and-drop, grouped project list view, and inline edit mode.",
-    "project_slug": "homebase-portfolio",
-    "stage": "building",
-    "priority": "high",
-    "position": 1,
-    "tags": ["Angular", "Signals", "FastAPI"],
-    "target_label": "Active Build",
-    "updated_at": "2026-12-24T17:45:00Z"
-  },
-  {
-    "id": "rm-05",
-    "title": "Weekly net hourly rate & mileage insights",
-    "summary": "Surface true take-home hourly averages after fuel and mileage deductions across each platform.",
-    "project_slug": "gig-tracker",
-    "stage": "building",
-    "priority": "medium",
-    "position": 2,
-    "tags": ["Analytics", "Google Sheets"],
-    "target_label": "v1.2",
-    "updated_at": "2026-12-21T14:00:00Z"
-  },
-  {
-    "id": "rm-06",
     "title": "Compensation notes & offer comparison sheet",
     "summary": "Side-by-side breakdown of base salary, equity, benefits, and role alignment for late-stage interviews.",
     "project_slug": "job-application-tracker",
-    "stage": "designing",
+    "stage": "planned",
     "priority": "medium",
-    "position": 0,
-    "tags": ["Google Sheets", "Gmail"],
+    "tags": [
+      "Google Sheets",
+      "Gmail"
+    ],
     "target_label": "Next Sprint",
-    "updated_at": "2026-12-20T19:10:00Z"
+    "id": "rm-06",
+    "position": 0,
+    "updated_at": "2026-12-25T23:39:30Z"
   },
   {
-    "id": "rm-07",
-    "title": "Cloud Firestore repository adapter for Phase 2",
-    "summary": "Implement the repository protocols against Cloud Firestore so catalog and roadmap updates persist in cloud deployments.",
-    "project_slug": "homebase-portfolio",
-    "stage": "designing",
-    "priority": "medium",
-    "position": 1,
-    "tags": ["FastAPI", "Firestore"],
-    "target_label": "Phase 2",
-    "updated_at": "2026-12-19T22:00:00Z"
-  },
-  {
-    "id": "rm-08",
     "title": "Quarterly CSV tax & expense export",
     "summary": "One-click structured CSV export for mileage logs, deductible expenses, and platform payout statements.",
     "project_slug": "gig-tracker",
     "stage": "planned",
     "priority": "low",
-    "position": 0,
-    "tags": ["Export", "Google Sheets"],
+    "tags": [
+      "Export",
+      "Google Sheets"
+    ],
     "target_label": "Backlog",
+    "id": "rm-08",
+    "position": 1,
     "updated_at": "2026-12-18T12:00:00Z"
   },
   {
-    "id": "rm-09",
     "title": "One-click job posting capture bookmarklet",
     "summary": "Quickly clip company name, title, and listing URL straight into the Job Application Tracker inbox.",
     "project_slug": "job-application-tracker",
     "stage": "planned",
     "priority": "low",
-    "position": 1,
-    "tags": ["Productivity", "Google Antigravity"],
+    "tags": [
+      "Productivity",
+      "Google Antigravity"
+    ],
     "target_label": "Q2 Idea",
+    "id": "rm-09",
+    "position": 2,
     "updated_at": "2026-12-17T11:30:00Z"
   },
   {
-    "id": "rm-10",
     "title": "ServiceNow-style ticketing system MVP",
     "summary": "Build and use a structured IT ticketing workflow for request intake, triage, assignment, and status tracking.",
     "project_slug": "ticketing-system",
     "stage": "planned",
     "priority": "medium",
-    "position": 2,
-    "tags": ["ITSM", "Ticketing", "Workflow"],
+    "tags": [
+      "ITSM",
+      "Ticketing",
+      "Workflow"
+    ],
     "target_label": "Next Track",
+    "id": "rm-10",
+    "position": 3,
     "updated_at": "2026-12-25T15:00:00Z"
+  },
+  {
+    "title": "Weekly net hourly rate & mileage insights",
+    "summary": "Surface true take-home hourly averages after fuel and mileage deductions across each platform.",
+    "project_slug": "gig-tracker",
+    "stage": "shipped",
+    "priority": "medium",
+    "tags": [
+      "Analytics",
+      "Google Sheets"
+    ],
+    "target_label": "v1.2",
+    "id": "rm-05",
+    "position": 0,
+    "updated_at": "2026-12-25T23:39:21Z"
+  },
+  {
+    "title": "Unified shift & payout ledger",
+    "summary": "Log shifts, platform earnings, and expenses across multiple gig apps with automatic weekly summaries.",
+    "project_slug": "gig-tracker",
+    "stage": "shipped",
+    "priority": "high",
+    "tags": [
+      "Google Sheets",
+      "Google Antigravity"
+    ],
+    "target_label": "v1.0 Shipped",
+    "id": "rm-01",
+    "position": 1,
+    "updated_at": "2026-12-10T18:00:00Z"
+  },
+  {
+    "title": "Kanban board & list roadmap workspace",
+    "summary": "Interactive roadmap with pointer drag-and-drop, grouped project list view, and inline edit mode.",
+    "project_slug": "homebase-portfolio",
+    "stage": "shipped",
+    "priority": "high",
+    "tags": [
+      "Angular",
+      "Signals",
+      "FastAPI"
+    ],
+    "target_label": "Phase 1",
+    "id": "rm-04",
+    "position": 2,
+    "updated_at": "2026-12-25T23:39:17Z"
+  },
+  {
+    "title": "Light & dark portfolio theme shell",
+    "summary": "Set up Inter + JetBrains Mono typography, CSS theme tokens, and FastAPI catalog endpoints.",
+    "project_slug": "homebase-portfolio",
+    "stage": "shipped",
+    "priority": "medium",
+    "tags": [
+      "Angular",
+      "CSS",
+      "FastAPI"
+    ],
+    "target_label": "Phase 1",
+    "id": "rm-02",
+    "position": 3,
+    "updated_at": "2026-12-14T20:30:00Z"
+  },
+  {
+    "title": "Stage-by-stage interview pipeline & follow-up reminders",
+    "summary": "Track applications from saved leads through final interviews with timely follow-up prompts and role notes.",
+    "project_slug": "job-application-tracker",
+    "stage": "shipped",
+    "priority": "high",
+    "tags": [
+      "Google Sheets",
+      "Google Antigravity",
+      "Gmail"
+    ],
+    "target_label": "Live",
+    "id": "rm-03",
+    "position": 4,
+    "updated_at": "2026-12-25T23:39:09Z"
+  },
+  {
+    "title": "Cloud Firestore repository adapter for Phase 2",
+    "summary": "Implement the repository protocols against Cloud Firestore so catalog and roadmap updates persist in cloud deployments.",
+    "project_slug": "homebase-portfolio",
+    "stage": "designing",
+    "priority": "medium",
+    "tags": [
+      "FastAPI",
+      "Firestore"
+    ],
+    "target_label": "Phase 2",
+    "id": "rm-07",
+    "position": 0,
+    "updated_at": "2026-12-25T23:41:06Z"
   }
 ]
