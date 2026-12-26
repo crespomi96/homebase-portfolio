@@ -3,28 +3,28 @@
   "headline": "Software developer building practical tools and full-stack web apps.",
   "location": "Raleigh, NC",
   "availability": "Building & open to new software engineering opportunities",
-  "hero_summary": "This site brings together the tools I'm actively building, like my Job Application Tracker and Gig Tracker, and serves as a working Angular and FastAPI project I iterate on in the open.",
+  "hero_summary": "This site brings together the tools I'm actively building, including my Job Application Tracker, Gig Tracker, and IT Ticketing System. It runs live on Angular, Firebase Hosting, Cloud Firestore, and Firebase Auth, with Python FastAPI powering the local dev API and schema layer.",
   "about_paragraphs": [
-    "I build practical tools for everyday workflows, whether that starts as a Google spreadsheet or grows into a dedicated web app. After building earlier projects with Firebase, I'm focused on strengthening my end-to-end full-stack engineering skills.",
-    "This portfolio pairs an Angular frontend with a Python FastAPI backend in one repository. Keeping my profile, projects, and roadmap behind REST endpoints means adding a new project doesn't require editing page templates.",
-    "Right now I'm digging deeper into modern Angular (Signals, reactive state, component architecture, and reusable CSS design tokens) alongside Python backend patterns like dependency injection, Pydantic validation, repository interfaces, and automated testing."
+    "I build practical tools for everyday workflows, whether that starts as a Google spreadsheet or grows into a dedicated web app. My focus is on shipping reliable full-stack software and documenting the tradeoffs clearly as I go.",
+    "In production, this portfolio runs as an Angular app on Firebase Hosting with Cloud Firestore and Firebase Auth (Google SSO) backing the live ticketing desk and role-based access control. In the same repository, a Python FastAPI service handles the local dev API, Pydantic v2 schema contracts, static export pipeline, and Phase 2 Cloud Run track.",
+    "Right now I'm deepening my skills in modern Angular (Signals, reactive state, component architecture, and reusable CSS tokens) alongside Cloud Firestore security rules, ServiceNow-style ticketing workflows, and Python backend patterns like dependency injection and automated testing."
   ],
   "learning_focus": [
     {
       "title": "Full-Stack Web Engineering",
-      "description": "Building end-to-end apps with Angular (Signals, reactive state, reusable CSS tokens) and Python FastAPI (dependency injection, Pydantic v2 contracts, repository interfaces, and automated testing)."
+      "description": "Building end-to-end apps with Angular (Signals, reactive state, CSS tokens), Cloud Firestore, and Firebase Auth, backed by Python FastAPI and Pydantic v2 contracts for local development and API design."
     },
     {
       "title": "ServiceNow-Style Ticketing Systems",
-      "description": "Designing, building, and using an IT-style ticketing workflow for request intake, status tracking, assignment, and resolution."
+      "description": "Designing, building, and operating an IT service desk workflow with structured intake, auto-triage routing, private moderated submissions, role-based access, and resolution tracking."
     },
     {
       "title": "Project Management",
-      "description": "Breaking projects into scoped iterations, delegating specialized tasks, tracking progress, and documenting architectural decisions."
+      "description": "Breaking projects into scoped iterations, coordinating specialized roles across handoffs, tracking progress on a shared roadmap, and logging architectural decisions."
     },
     {
       "title": "Cloud & Deployment Readiness",
-      "description": "Building on my Firebase background toward container-ready cloud deployments on Google Cloud Run, Firestore, and environment-driven configuration."
+      "description": "Running static Angular builds on Firebase Hosting with Firestore rules and Google SSO today, while preparing the FastAPI service for container-ready Phase 2 deployments on Google Cloud Run."
     }
   ],
   "skill_groups": [
@@ -33,16 +33,16 @@
       "items": ["Angular", "TypeScript", "Signals & RxJS", "Semantic HTML5", "CSS Custom Properties", "Responsive Design"]
     },
     {
-      "title": "Backend & APIs",
-      "items": ["Python 3.12", "FastAPI", "Pydantic v2", "REST API Design", "Layered Architecture", "Pytest"]
+      "title": "Cloud, Auth & Data",
+      "items": ["Firebase Hosting", "Cloud Firestore", "Firebase Auth (Google SSO)", "Firestore Security Rules", "JSON & Relational Modeling", "Google Cloud Run (Phase 2)"]
     },
     {
-      "title": "Cloud & Data",
-      "items": ["Firebase Hosting", "Cloud Firestore", "Firebase Auth", "Google Cloud Run (Next)", "JSON & Relational Modeling"]
+      "title": "Backend & API Contracts",
+      "items": ["Python 3.12", "FastAPI (Local Dev & Phase 2)", "Pydantic v2", "REST API Design", "Repository Pattern", "Pytest"]
     },
     {
       "title": "Engineering Practices",
-      "items": ["Git & Monorepo Workflows", "Strict Typing", "Component Isolation", "Automated Unit & API Tests", "OpenAPI Documentation"]
+      "items": ["Git & Monorepo Workflows", "Strict Typing", "Role-Based Access Control", "Automated Unit & API Tests", "OpenAPI Documentation"]
     }
   ],
   "social_links": [
