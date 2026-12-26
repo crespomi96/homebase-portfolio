@@ -3,6 +3,7 @@
   margin-top: 5.5rem;
   background-color: var(--bg-surface);
   padding-block: 3rem 2rem;
+  view-transition-name: site-footer;
 }
 
 .footer-horizon {

@@ -18,7 +18,14 @@
       >
         Home
       </a>
-      <a id="nav-projects-link" routerLink="/" fragment="projects" class="nav-link"> Projects </a>
+      <a
+        id="nav-projects-link"
+        routerLink="/projects"
+        routerLinkActive="is-active"
+        class="nav-link"
+      >
+        Projects
+      </a>
       <a id="nav-roadmap-link" routerLink="/roadmap" routerLinkActive="is-active" class="nav-link">
         Roadmap
       </a>
@@ -26,52 +33,139 @@
         About Me
       </a>
 
-      <button
-        id="theme-toggle-btn"
-        type="button"
-        class="theme-toggle"
-        (click)="themeService.toggle()"
-        [attr.aria-label]="themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
-        [attr.aria-pressed]="themeService.isDark()"
-      >
-        @if (themeService.isDark()) {
-          <svg
-            class="theme-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path>
-            <path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path>
-            <path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path>
-            <path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path>
-            <path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-          <span class="theme-label">Light</span>
-        } @else {
-          <svg
-            class="theme-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-          </svg>
-          <span class="theme-label">Dark</span>
-        }
-      </button>
+      <div class="nav-actions">
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="theme-toggle"
+          (click)="themeService.toggle()"
+          [attr.aria-label]="themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+          [attr.aria-pressed]="themeService.isDark()"
+        >
+          @if (themeService.isDark()) {
+            <svg
+              class="theme-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span class="theme-label">Light</span>
+          } @else {
+            <svg
+              class="theme-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <span class="theme-label">Dark</span>
+          }
+        </button>
+
+        <div class="auth-slot">
+          @if (auth.user(); as currentUser) {
+            <button
+              id="nav-profile-btn"
+              type="button"
+              class="auth-pill"
+              (click)="togglePopover()"
+              [attr.aria-expanded]="popoverOpen()"
+              aria-haspopup="menu"
+              aria-label="Account menu"
+            >
+              @if (currentUser.photoURL) {
+                <img
+                  [src]="currentUser.photoURL"
+                  [alt]="currentUser.displayName"
+                  class="auth-avatar"
+                  referrerpolicy="no-referrer"
+                />
+              } @else {
+                <span class="auth-initial" aria-hidden="true">{{ userInitial() }}</span>
+              }
+              <span class="role-chip" [class.is-admin]="auth.isAdmin()">{{ roleLabel() }}</span>
+            </button>
+
+            @if (popoverOpen()) {
+              <div class="auth-popover" role="menu" aria-label="Signed-in account">
+                <p class="popover-name">{{ currentUser.displayName }}</p>
+                <p class="popover-email">{{ currentUser.email }}</p>
+                <span class="role-chip popover-role" [class.is-admin]="auth.isAdmin()">
+                  {{ roleLabel() }}
+                </span>
+                <div class="popover-divider"></div>
+                <a
+                  id="nav-popover-tickets-link"
+                  routerLink="/tickets"
+                  class="popover-item"
+                  role="menuitem"
+                  (click)="closePopover()"
+                >
+                  Open Service Desk
+                </a>
+                <button
+                  id="nav-signout-btn"
+                  type="button"
+                  class="popover-item is-danger"
+                  role="menuitem"
+                  (click)="onSignOutClick()"
+                >
+                  Sign out
+                </button>
+              </div>
+            }
+          } @else {
+            <button
+              id="nav-signin-btn"
+              type="button"
+              class="signin-btn"
+              [disabled]="auth.signingIn()"
+              (click)="onSignInClick()"
+              [attr.title]="
+                auth.firebaseConfigured()
+                  ? 'Sign in with Google'
+                  : 'Sign-in unavailable in offline static mode'
+              "
+            >
+              <span class="signin-label">{{ auth.signingIn() ? 'Signing in' : 'Sign in' }}</span>
+              <span class="signin-icon" aria-hidden="true">→</span>
+            </button>
+
+            @if (popoverOpen()) {
+              <div class="auth-popover" role="status">
+                @if (!auth.firebaseConfigured()) {
+                  <p class="popover-note">
+                    Live sign-in is disabled because Firebase is unconfigured. You can still browse
+                    all portfolio pages and the read-only service desk snapshot.
+                  </p>
+                } @else if (auth.authError(); as err) {
+                  <p class="popover-note">{{ err }}</p>
+                }
+                <button type="button" class="popover-item" (click)="closePopover()">Close</button>
+              </div>
+            }
+          }
+        </div>
+      </div>
     </nav>
   </div>
 </header>

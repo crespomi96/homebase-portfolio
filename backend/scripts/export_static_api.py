@@ -22,23 +22,28 @@ from app.repositories.json_repository import (  # noqa: E402
     JsonProjectRepository,
     JsonRoadmapRepository,
 )
+from app.repositories.ticket_repository import JsonTicketRepository  # noqa: E402
 from app.services.portfolio_service import PortfolioService  # noqa: E402
 from app.services.roadmap_service import RoadmapService  # noqa: E402
+from app.services.ticket_service import TicketService  # noqa: E402
 
 
 def export_static_api(data_dir: Path, out_dir: Path) -> list[Path]:
-    """Generate profile.json, projects.json, and roadmap.json in out_dir."""
+    """Generate profile.json, projects.json, roadmap.json, and tickets.json in out_dir."""
     project_repo = JsonProjectRepository(data_dir / "projects.json")
     profile_repo = JsonProfileRepository(data_dir / "profile.json")
     roadmap_repo = JsonRoadmapRepository(data_dir / "roadmap.json")
+    ticket_repo = JsonTicketRepository(data_dir / "tickets.json")
 
     portfolio_service = PortfolioService(project_repo=project_repo, profile_repo=profile_repo)
     roadmap_service = RoadmapService(roadmap_repo=roadmap_repo, project_repo=project_repo)
+    ticket_service = TicketService(ticket_repo=ticket_repo)
 
     payloads = {
         "profile.json": portfolio_service.get_profile().model_dump(mode="json"),
         "projects.json": portfolio_service.list_projects().model_dump(mode="json"),
         "roadmap.json": roadmap_service.get_board().model_dump(mode="json"),
+        "tickets.json": ticket_service.list_tickets().model_dump(mode="json"),
     }
 
     out_dir.mkdir(parents=True, exist_ok=True)

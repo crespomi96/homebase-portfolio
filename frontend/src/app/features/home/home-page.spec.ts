@@ -11,7 +11,7 @@ const MOCK_PROFILE: Profile = {
   location: 'Raleigh, NC',
   availability: 'Open to opportunities',
   hero_summary: 'Welcome to my homebase portfolio.',
-  about_paragraphs: ['Building practical apps with Angular and FastAPI.'],
+  about_paragraphs: ['Building practical apps with Angular and Firebase.'],
   learning_focus: [
     { title: 'Full-Stack Web Engineering', description: 'Angular and FastAPI architecture.' },
     {
@@ -26,8 +26,8 @@ const MOCK_PROFILE: Profile = {
 };
 
 const MOCK_PROJECTS: ProjectListResponse = {
-  total: 2,
-  available_statuses: ['live', 'in_progress'],
+  total: 3,
+  available_statuses: ['live', 'in_progress', 'planned'],
   items: [
     {
       slug: 'job-application-tracker',
@@ -55,11 +55,24 @@ const MOCK_PROJECTS: ProjectListResponse = {
       featured: true,
       thumbnail_url: '/images/gig-tracker-card.jpg',
     },
+    {
+      slug: 'experimental-cli',
+      name: 'Experimental CLI',
+      tagline: 'Internal helper utility.',
+      description: 'Not featured on the landing page.',
+      status: 'planned',
+      category: 'Tooling',
+      tech_stack: ['Python'],
+      highlights: ['Dry-run mode'],
+      links: [],
+      featured: false,
+      thumbnail_url: null,
+    },
   ],
 };
 
 describe('HomePage', () => {
-  it('renders both projects from the API, caps learning focus preview to 3, and filters by status', async () => {
+  it('renders only featured projects, links to /projects, and caps learning focus preview to 3', async () => {
     const apiStub = {
       getProfile: () => of(MOCK_PROFILE),
       getProjects: () => of(MOCK_PROJECTS),
@@ -79,78 +92,18 @@ describe('HomePage', () => {
     expect(host.querySelectorAll('app-project-card').length).toBe(2);
     expect(host.textContent).toContain('Job Application Tracker');
     expect(host.textContent).toContain('Gig Tracker');
+    expect(host.textContent).not.toContain('Experimental CLI');
+
+    const exploreBtn = host.querySelector('#hero-explore-projects-btn') as HTMLAnchorElement;
+    const viewAllLink = host.querySelector('#home-view-all-projects-link') as HTMLAnchorElement;
+    expect(exploreBtn.getAttribute('href')).toBe('/projects');
+    expect(viewAllLink.getAttribute('href')).toBe('/projects');
 
     const focusPreviewItems = host.querySelectorAll('.focus-preview-item');
     expect(focusPreviewItems.length).toBe(3);
     expect(host.textContent).toContain('Full-Stack Web Engineering');
     expect(host.textContent).toContain('Project Management');
     expect(host.textContent).not.toContain('Cloud & Deployment Readiness');
-
-    const liveFilterBtn = host.querySelector('#filter-live-btn') as HTMLButtonElement;
-    liveFilterBtn.click();
-    fixture.detectChanges();
-
-    const cardsAfterFilter = host.querySelectorAll('app-project-card');
-    expect(cardsAfterFilter.length).toBe(1);
-    expect(cardsAfterFilter[0].textContent).toContain('Gig Tracker');
-  });
-
-  it('updates .is-selected, count label, and rendered cards across filter chips', async () => {
-    const apiStub = {
-      getProfile: () => of(MOCK_PROFILE),
-      getProjects: () => of(MOCK_PROJECTS),
-    };
-
-    await TestBed.configureTestingModule({
-      imports: [HomePage],
-      providers: [provideRouter([]), { provide: PortfolioApiService, useValue: apiStub }],
-    }).compileComponents();
-
-    const fixture = TestBed.createComponent(HomePage);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    const host = fixture.nativeElement as HTMLElement;
-    const allBtn = host.querySelector('#filter-all-btn') as HTMLButtonElement;
-    const liveBtn = host.querySelector('#filter-live-btn') as HTMLButtonElement;
-    const inProgressBtn = host.querySelector('#filter-in_progress-btn') as HTMLButtonElement;
-    const countLabel = host.querySelector('.filter-count') as HTMLElement;
-
-    expect(allBtn.classList.contains('is-selected')).toBe(true);
-    expect(liveBtn.classList.contains('is-selected')).toBe(false);
-    expect(inProgressBtn.classList.contains('is-selected')).toBe(false);
-    expect(countLabel.textContent?.trim()).toBe('2 projects');
-    expect(host.querySelectorAll('app-project-card').length).toBe(2);
-
-    liveBtn.click();
-    fixture.detectChanges();
-
-    expect(allBtn.classList.contains('is-selected')).toBe(false);
-    expect(liveBtn.classList.contains('is-selected')).toBe(true);
-    expect(inProgressBtn.classList.contains('is-selected')).toBe(false);
-    expect(countLabel.textContent?.trim()).toBe('1 project');
-    expect(host.querySelectorAll('app-project-card').length).toBe(1);
-    expect(host.querySelector('app-project-card')?.textContent).toContain('Gig Tracker');
-
-    inProgressBtn.click();
-    fixture.detectChanges();
-
-    expect(liveBtn.classList.contains('is-selected')).toBe(false);
-    expect(inProgressBtn.classList.contains('is-selected')).toBe(true);
-    expect(countLabel.textContent?.trim()).toBe('1 project');
-    expect(host.querySelectorAll('app-project-card').length).toBe(1);
-    expect(host.querySelector('app-project-card')?.textContent).toContain(
-      'Job Application Tracker',
-    );
-
-    allBtn.click();
-    fixture.detectChanges();
-
-    expect(allBtn.classList.contains('is-selected')).toBe(true);
-    expect(inProgressBtn.classList.contains('is-selected')).toBe(false);
-    expect(countLabel.textContent?.trim()).toBe('2 projects');
-    expect(host.querySelectorAll('app-project-card').length).toBe(2);
   });
 
   it('shows error banner on API failure and recovers when #retry-load-btn is clicked', async () => {

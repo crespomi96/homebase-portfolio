@@ -36,20 +36,32 @@
       }
     </div>
 
-    @if (project().links.length > 0) {
+    @if (safeLinks().length > 0) {
       <div class="card-actions">
-        @for (link of project().links; track link.url) {
-          <a
-            [href]="link.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            [class]="
-              link.kind === 'live' ? 'btn btn-primary card-btn' : 'btn btn-secondary card-btn'
-            "
-          >
-            <span>{{ link.label }}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
+        @for (link of safeLinks(); track link.target + link.label) {
+          @if (link.mode === 'internal') {
+            <a
+              [routerLink]="link.target"
+              [class]="
+                link.kind === 'live' ? 'btn btn-primary card-btn' : 'btn btn-secondary card-btn'
+              "
+            >
+              <span>{{ link.label }}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          } @else {
+            <a
+              [href]="link.target"
+              target="_blank"
+              rel="noopener noreferrer"
+              [class]="
+                link.kind === 'live' ? 'btn btn-primary card-btn' : 'btn btn-secondary card-btn'
+              "
+            >
+              <span>{{ link.label }}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          }
         }
       </div>
     }

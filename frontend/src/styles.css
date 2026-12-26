@@ -130,7 +130,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -409,11 +408,23 @@ button {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root) {
-    animation: 160ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
-  }
+  ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation: 220ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
+    animation: none;
+  }
+  ::view-transition-group(site-header),
+  ::view-transition-old(site-header),
+  ::view-transition-new(site-header),
+  ::view-transition-group(site-footer),
+  ::view-transition-old(site-footer),
+  ::view-transition-new(site-footer) {
+    animation: none;
+  }
+  ::view-transition-old(page-content) {
+    animation: 150ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
+  }
+  ::view-transition-new(page-content) {
+    animation: 210ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
   }
 }
 

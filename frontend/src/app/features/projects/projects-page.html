@@ -1,0 +1,82 @@
+<section class="projects-page container" aria-labelledby="projects-page-heading">
+  <header class="projects-header">
+    <div class="header-copy">
+      <span class="eyebrow">Project Catalog</span>
+      <h1 id="projects-page-heading" class="display-title page-title">
+        All Builds &amp; Live Tools
+      </h1>
+      <p class="page-lead">
+        Browse every active application, experiment, and internal system linked inside Homebase.
+        Filter by build stage to focus on live deployments or active work.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/roadmap" class="btn btn-secondary">View Roadmap →</a>
+    </div>
+  </header>
+
+  @if (!loading() && !errorMessage()) {
+    <div class="catalog-toolbar">
+      <div class="filter-bar" role="group" aria-label="Filter projects by status">
+        <button
+          id="projects-filter-all-btn"
+          type="button"
+          class="filter-chip"
+          [class.is-selected]="selectedStatus() === 'all'"
+          (click)="selectStatus('all')"
+        >
+          All ({{ projects().length }})
+        </button>
+        @for (status of availableStatuses(); track status) {
+          <button
+            [id]="'projects-filter-' + status + '-btn'"
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="selectedStatus() === status"
+            (click)="selectStatus(status)"
+          >
+            {{ statusLabels[status] }}
+          </button>
+        }
+        <span class="filter-count" aria-live="polite">{{ projectCountLabel() }}</span>
+      </div>
+    </div>
+  }
+
+  @if (errorMessage(); as error) {
+    <div class="error-banner" role="alert">
+      <div>
+        <p class="error-title">Project catalog unavailable</p>
+        <p class="error-copy">{{ error }}</p>
+      </div>
+      <button
+        id="projects-retry-btn"
+        type="button"
+        class="btn btn-secondary"
+        (click)="loadProjects()"
+      >
+        Retry
+      </button>
+    </div>
+  } @else if (loading()) {
+    <div class="projects-grid">
+      <div class="skeleton-block skeleton-card"></div>
+      <div class="skeleton-block skeleton-card"></div>
+      <div class="skeleton-block skeleton-card"></div>
+    </div>
+  } @else if (filteredProjects().length === 0) {
+    <div class="empty-state">
+      <p>No projects match the selected status filter yet.</p>
+      <button type="button" class="btn btn-secondary" (click)="selectStatus('all')">
+        Show all projects
+      </button>
+    </div>
+  } @else {
+    <div class="projects-grid">
+      @for (project of filteredProjects(); track project.slug) {
+        <app-project-card [project]="project" />
+      }
+    </div>
+  }
+</section>

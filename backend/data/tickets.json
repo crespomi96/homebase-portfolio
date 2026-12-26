@@ -1,0 +1,145 @@
+[
+  {
+    "id": "INC-001",
+    "title": "Replace stiff About page skills heading with clearer copy",
+    "description": "The About page section heading \"Technologies & Methodologies\" reads like a formal resume template instead of matching the direct builder voice used across the portfolio.",
+    "category": "copy",
+    "affected_area": "about",
+    "priority": "P4",
+    "status": "resolved",
+    "assigned_role": "homebase-marketer",
+    "handoff_roles": [
+      "homebase-dev"
+    ],
+    "work_notes": [
+      {
+        "id": "wn-inc001-1",
+        "author": "Digital Marketer",
+        "author_role": "homebase-marketer",
+        "body": "Reviewed About page headings against the site voice guide and proposed \"Tech Stack & Practices\" as a shorter, clearer replacement.",
+        "created_at": "2026-12-26T04:05:00Z"
+      },
+      {
+        "id": "wn-inc001-2",
+        "author": "Developer",
+        "author_role": "homebase-dev",
+        "body": "Updated frontend/src/app/features/about/about-page.html with the approved heading and verified the updated test suite passes.",
+        "created_at": "2026-12-26T04:20:00Z"
+      }
+    ],
+    "resolution_summary": "Updated the About page skills section heading from \"Technologies & Methodologies\" to \"Tech Stack & Practices\".",
+    "created_at": "2026-12-26T04:00:00Z",
+    "updated_at": "2026-12-26T04:20:00Z",
+    "source_submission_id": null
+  },
+  {
+    "id": "INC-002",
+    "title": "Update auto-generated LinkedIn profile URL slug",
+    "description": "The LinkedIn social link in backend/data/profile.json currently uses the default numeric suffix URL (in/michael-crespo-981116208) instead of a clean custom vanity handle.",
+    "category": "copy",
+    "affected_area": "profile",
+    "priority": "P3",
+    "status": "waiting_on_owner",
+    "assigned_role": "homebase-marketer",
+    "handoff_roles": [
+      "homebase-pm"
+    ],
+    "work_notes": [
+      {
+        "id": "wn-inc002-1",
+        "author": "Digital Marketer",
+        "author_role": "homebase-marketer",
+        "body": "Confirmed the live profile link still uses the numeric slug in/michael-crespo-981116208. Waiting on Michael to claim a custom LinkedIn URL slug and share the exact handle before updating profile.json.",
+        "created_at": "2026-12-26T04:10:00Z"
+      }
+    ],
+    "resolution_summary": "",
+    "created_at": "2026-12-26T04:02:00Z",
+    "updated_at": "2026-12-26T04:10:00Z",
+    "source_submission_id": null
+  },
+  {
+    "id": "INC-003",
+    "title": "Align live architecture copy with Firebase Hosting, Firestore, and dev FastAPI",
+    "description": "Multiple portfolio pages and profile fields described the live site as being served directly by Python FastAPI in production, even though mcrespoportfolio.web.app runs on Firebase Hosting with Cloud Firestore and Firebase Auth.",
+    "category": "copy",
+    "affected_area": "sitewide",
+    "priority": "P2",
+    "status": "resolved",
+    "assigned_role": "homebase-marketer",
+    "handoff_roles": [
+      "homebase-dev",
+      "homebase-tech-writer"
+    ],
+    "work_notes": [
+      {
+        "id": "wn-inc003-1",
+        "author": "Digital Marketer",
+        "author_role": "homebase-marketer",
+        "body": "Rewrote profile.json hero summary, bio paragraphs, learning focus, and skill groups to reflect live Angular, Firebase Hosting, Cloud Firestore, and Firebase Auth (Google SSO), while framing FastAPI, Pydantic v2, and Pytest as the local dev API and Phase 2 Cloud Run track. Approved matching strings for footer, home, about, and index.html.",
+        "created_at": "2026-12-26T04:12:00Z"
+      },
+      {
+        "id": "wn-inc003-2",
+        "author": "Developer",
+        "author_role": "homebase-dev",
+        "body": "Applied the approved copy replacements across footer.html, home-page.html, about-page.html, and index.html.",
+        "created_at": "2026-12-26T04:24:00Z"
+      }
+    ],
+    "resolution_summary": "Aligned profile.json, page templates, and meta description copy with the live Firebase production stack and accurate local/Phase 2 FastAPI framing.",
+    "created_at": "2026-12-26T04:04:00Z",
+    "updated_at": "2026-12-26T04:24:00Z",
+    "source_submission_id": null
+  },
+  {
+    "id": "INC-004",
+    "title": "Add dedicated /projects catalog page and internal card routing",
+    "description": "The Projects nav link pointed to a Home page hash fragment (#projects) instead of a dedicated route, and ProjectCard forced all links to open in a new tab instead of supporting internal app routes like /tickets.",
+    "category": "feature",
+    "affected_area": "projects",
+    "priority": "P2",
+    "status": "resolved",
+    "assigned_role": "homebase-dev",
+    "handoff_roles": [
+      "homebase-security"
+    ],
+    "work_notes": [
+      {
+        "id": "wn-inc004-1",
+        "author": "Developer",
+        "author_role": "homebase-dev",
+        "body": "Created the dedicated /projects catalog page with full status filters, updated Home to show Featured Projects with a \"View All Projects\" link, removed fragment=\"projects\" links across nav/footer/home/about, and enabled safe internal routerLink navigation on ProjectCard.",
+        "created_at": "2026-12-26T04:26:00Z"
+      }
+    ],
+    "resolution_summary": "Shipped the dedicated /projects route, focused the Home page on featured builds, and updated ProjectCard to route safe internal paths in-app while keeping external links in a new tab.",
+    "created_at": "2026-12-26T04:06:00Z",
+    "updated_at": "2026-12-26T04:26:00Z",
+    "source_submission_id": null
+  },
+  {
+    "id": "INC-005",
+    "title": "Smooth route transitions and cache portfolio catalog fetches",
+    "description": "Switching between routes re-fetched static profile and project JSON causing brief skeleton flashes, while global smooth scrolling conflicted with Angular route scroll restoration and animated the fixed header and footer.",
+    "category": "ux",
+    "affected_area": "navigation",
+    "priority": "P3",
+    "status": "resolved",
+    "assigned_role": "homebase-dev",
+    "handoff_roles": [],
+    "work_notes": [
+      {
+        "id": "wn-inc005-1",
+        "author": "Developer",
+        "author_role": "homebase-dev",
+        "body": "Added shareReplay caching to PortfolioApiService, enabled PreloadAllModules in app.config.ts, scoped CSS view transitions to page-content with stationary site-header and site-footer names, and removed global html smooth scroll.",
+        "created_at": "2026-12-26T04:28:00Z"
+      }
+    ],
+    "resolution_summary": "Cached profile and project reads, preloaded lazy routes, and scoped view transitions so navigation feels instant without header/footer jumps or skeleton flicker.",
+    "created_at": "2026-12-26T04:08:00Z",
+    "updated_at": "2026-12-26T04:28:00Z",
+    "source_submission_id": null
+  }
+]

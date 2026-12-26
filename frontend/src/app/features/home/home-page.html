@@ -25,8 +25,8 @@
         </p>
 
         <div class="hero-actions">
-          <a id="hero-explore-projects-btn" href="#projects" class="btn btn-primary">
-            Explore Projects ↓
+          <a id="hero-explore-projects-btn" routerLink="/projects" class="btn btn-primary">
+            Explore Projects →
           </a>
           <a id="hero-about-btn" routerLink="/about" class="btn btn-secondary"> About Me </a>
         </div>
@@ -39,7 +39,7 @@
             </div>
             <div class="fact-item">
               <dt>Core Stack</dt>
-              <dd>Angular · FastAPI · Firebase</dd>
+              <dd>Angular · Firebase · FastAPI (Dev)</dd>
             </div>
             <div class="fact-item">
               <dt>Availability</dt>
@@ -52,43 +52,21 @@
   </div>
 </section>
 
-<!-- Projects Hub -->
+<!-- Featured Projects Hub -->
 <section id="projects" class="projects-section container" aria-labelledby="projects-heading">
   <div class="section-header">
     <div class="section-title-group">
-      <span class="eyebrow">Selected Projects</span>
+      <span class="eyebrow">Featured Projects</span>
       <h2 id="projects-heading" class="section-heading">Current Builds &amp; Live Tools</h2>
       <p class="section-lead">
-        Each project is served dynamically from the FastAPI backend so new builds plug straight into
-        this catalog.
+        Featured builds served from a structured JSON catalog with live Firestore workflows, ready
+        for new tools to plug right in.
       </p>
     </div>
 
-    @if (!loading() && !errorMessage()) {
-      <div class="filter-bar" role="group" aria-label="Filter projects by status">
-        <button
-          id="filter-all-btn"
-          type="button"
-          class="filter-chip"
-          [class.is-selected]="selectedStatus() === 'all'"
-          (click)="selectStatus('all')"
-        >
-          All ({{ projects().length }})
-        </button>
-        @for (status of availableStatuses(); track status) {
-          <button
-            [id]="'filter-' + status + '-btn'"
-            type="button"
-            class="filter-chip"
-            [class.is-selected]="selectedStatus() === status"
-            (click)="selectStatus(status)"
-          >
-            {{ statusLabels[status] }}
-          </button>
-        }
-        <span class="filter-count" aria-live="polite">{{ projectCountLabel() }}</span>
-      </div>
-    }
+    <a id="home-view-all-projects-link" routerLink="/projects" class="btn btn-secondary">
+      View All Projects →
+    </a>
   </div>
 
   @if (errorMessage(); as error) {
@@ -111,16 +89,14 @@
       <div class="skeleton-block skeleton-card"></div>
       <div class="skeleton-block skeleton-card"></div>
     </div>
-  } @else if (filteredProjects().length === 0) {
+  } @else if (featuredProjects().length === 0) {
     <div class="empty-state">
-      <p>No projects match the selected status filter yet.</p>
-      <button type="button" class="btn btn-secondary" (click)="selectStatus('all')">
-        Show all projects
-      </button>
+      <p>No featured projects are listed yet.</p>
+      <a routerLink="/projects" class="btn btn-secondary">Browse project catalog</a>
     </div>
   } @else {
     <div class="projects-grid">
-      @for (project of filteredProjects(); track project.slug) {
+      @for (project of featuredProjects(); track project.slug) {
         <app-project-card [project]="project" />
       }
     </div>
@@ -130,11 +106,11 @@
   <aside class="roadmap-strip reveal-on-scroll" aria-label="Expanding portfolio catalog">
     <div class="roadmap-text">
       <span class="eyebrow">Extensible Architecture</span>
-      <h3 class="roadmap-title">Built to scale with future projects</h3>
+      <h3 class="roadmap-title">Built to grow with every new tool</h3>
       <p class="roadmap-copy">
-        Job Application Tracker and Gig Tracker are just the beginning. Adding a new project takes
-        one JSON entry in <code>backend/data/projects.json</code>, or swapping the repository layer
-        to Cloud Firestore with zero frontend changes.
+        Job Application Tracker, Gig Tracker, and the IT Ticketing System are live today. Adding
+        another build takes one entry in <code>backend/data/projects.json</code>, with Cloud
+        Firestore already powering the live service desk and Phase 2 FastAPI ready for Cloud Run.
       </p>
     </div>
     <a routerLink="/about" class="btn btn-secondary">Architecture &amp; Focus →</a>

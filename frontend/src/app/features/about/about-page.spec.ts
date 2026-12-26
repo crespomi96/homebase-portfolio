@@ -47,6 +47,11 @@ describe('AboutPage', () => {
 
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('#about-heading')?.textContent).toContain("Hi, I'm Michael Crespo.");
+    expect(host.querySelector('#skills-heading')?.textContent?.trim()).toBe(
+      'Tech Stack & Practices',
+    );
+    expect(host.querySelector('.facts-cta')?.getAttribute('href')).toBe('/projects');
+    expect(host.textContent).toContain('Angular + Firebase (Live)');
     expect(host.textContent).toContain(MOCK_PROFILE.headline);
     expect(host.textContent).toContain(MOCK_PROFILE.about_paragraphs[0]);
 

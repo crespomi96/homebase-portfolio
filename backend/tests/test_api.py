@@ -5,6 +5,7 @@ from app.repositories.json_repository import (
     JsonProjectRepository,
     JsonRoadmapRepository,
 )
+from app.repositories.ticket_repository import JsonTicketRepository
 
 
 def test_health_endpoint(api_client: TestClient) -> None:
@@ -65,11 +66,21 @@ def test_live_data_files_match_schemas() -> None:
     profile = JsonProfileRepository(data_dir / "profile.json").get_profile()
     projects = JsonProjectRepository(data_dir / "projects.json").list_all()
     roadmap = JsonRoadmapRepository(data_dir / "roadmap.json").list_all()
+    tickets = JsonTicketRepository(data_dir / "tickets.json").list_all()
 
     assert profile.name
-    assert len(projects) >= 1
+    assert len(projects) >= 3
+    assert any(project.slug == "ticketing-system" and project.status == "live" for project in projects)
     assert all(len(project.tech_stack) >= 1 for project in projects)
     assert len(roadmap) >= 1
+    assert any(item.id == "rm-10" and item.stage == "shipped" for item in roadmap)
+    assert [ticket.id for ticket in tickets] == ["INC-001", "INC-002", "INC-003", "INC-004", "INC-005"]
+    by_id = {ticket.id: ticket for ticket in tickets}
+    assert by_id["INC-001"].status == "resolved"
+    assert by_id["INC-002"].status == "waiting_on_owner"
+    assert by_id["INC-003"].status == "resolved"
+    assert by_id["INC-004"].status == "resolved"
+    assert by_id["INC-005"].status == "resolved"
 
 
 def test_responses_include_security_headers(api_client: TestClient) -> None:
@@ -85,8 +96,22 @@ def test_link_schemas_reject_javascript_urls() -> None:
     from app.schemas.profile import SocialLink
     from app.schemas.project import ProjectLink
 
-    with pytest.raises(ValidationError):
-        ProjectLink(label="Bad", url="javascript:alert(1)", kind="live")
+    for bad_url in (
+        "javascript:alert(1)",
+        "data:text/html,<script>alert(1)</script>",
+        "vbscript:msgbox(1)",
+        "//evil.com/phish",
+        "/\\evil.com/phish",
+        "/bad path with spaces",
+    ):
+        with pytest.raises(ValidationError):
+            ProjectLink(label="Bad", url=bad_url, kind="live")
+
+    internal_link = ProjectLink(label="Open Service Desk", url="/tickets", kind="live")
+    assert internal_link.url == "/tickets"
+
+    external_link = ProjectLink(label="Docs", url="https://example.com/docs", kind="docs")
+    assert external_link.url == "https://example.com/docs"
 
     with pytest.raises(ValidationError):
         SocialLink(label="Bad", url="javascript:alert(1)", handle="@bad")
