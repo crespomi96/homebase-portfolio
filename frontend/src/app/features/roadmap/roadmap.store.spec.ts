@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
+import { STATIC_MODE } from '../../core/config/static-mode.token';
 import { RoadmapBoardResponse } from '../../core/models/roadmap.models';
 import { RoadmapApiService } from '../../core/services/roadmap-api.service';
 import { RoadmapStore } from './roadmap.store';
@@ -177,5 +178,67 @@ describe('RoadmapStore', () => {
     expect(store.selectedProject()).toBe('all');
     expect(store.searchQuery()).toBe('');
     expect(store.filteredItems().length).toBe(3);
+  });
+
+  it('handles create, move, update, and delete purely in-browser in STATIC_MODE', () => {
+    let writeCalls = 0;
+    const apiStub = {
+      getBoard: () => of(createBoardFixture()),
+      moveItem: () => {
+        writeCalls += 1;
+        return of(createBoardFixture());
+      },
+      createItem: () => {
+        writeCalls += 1;
+        return of(createBoardFixture().items[0]);
+      },
+      updateItem: () => {
+        writeCalls += 1;
+        return of(createBoardFixture().items[0]);
+      },
+      deleteItem: () => {
+        writeCalls += 1;
+        return of(undefined);
+      },
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        RoadmapStore,
+        { provide: STATIC_MODE, useValue: true },
+        { provide: RoadmapApiService, useValue: apiStub },
+      ],
+    });
+
+    const store = TestBed.inject(RoadmapStore);
+    store.loadBoard();
+
+    expect(store.isDemoMode).toBe(true);
+    expect(store.studioMode()).toBe(false);
+
+    store.createItem({
+      title: 'Demo milestone',
+      summary: 'Created in browser only',
+      project_slug: 'gig-tracker',
+      stage: 'planned',
+      priority: 'medium',
+      tags: ['Demo'],
+      target_label: 'Next Up',
+    });
+    expect(store.items().length).toBe(4);
+    const created = store.items().find((item) => item.title === 'Demo milestone');
+    expect(created).toBeTruthy();
+
+    store.moveItem(created!.id, 'shipped', 0);
+    expect(store.items().find((item) => item.id === created!.id)?.stage).toBe('shipped');
+
+    store.updateItem(created!.id, { title: 'Updated demo milestone' });
+    expect(store.items().find((item) => item.id === created!.id)?.title).toBe(
+      'Updated demo milestone',
+    );
+
+    store.deleteItem(created!.id);
+    expect(store.items().length).toBe(3);
+    expect(writeCalls).toBe(0);
   });
 });

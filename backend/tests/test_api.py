@@ -70,3 +70,26 @@ def test_live_data_files_match_schemas() -> None:
     assert len(projects) >= 1
     assert all(len(project.tech_stack) >= 1 for project in projects)
     assert len(roadmap) >= 1
+
+
+def test_responses_include_security_headers(api_client: TestClient) -> None:
+    response = api_client.get("/api/v1/health")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+
+
+def test_link_schemas_reject_javascript_urls() -> None:
+    import pytest
+    from pydantic import ValidationError
+    from app.schemas.profile import SocialLink
+    from app.schemas.project import ProjectLink
+
+    with pytest.raises(ValidationError):
+        ProjectLink(label="Bad", url="javascript:alert(1)", kind="live")
+
+    with pytest.raises(ValidationError):
+        SocialLink(label="Bad", url="javascript:alert(1)", handle="@bad")
+
+    valid_mail = SocialLink(label="Email", url="mailto:test@example.com", handle="test@example.com")
+    assert valid_mail.url.startswith("mailto:")

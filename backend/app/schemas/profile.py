@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from app.schemas.project import SAFE_URL_PATTERN
 
 
 class SkillGroup(BaseModel):
@@ -13,7 +14,7 @@ class LearningFocus(BaseModel):
 
 class SocialLink(BaseModel):
     label: str = Field(..., min_length=1, max_length=40)
-    url: str = Field(..., min_length=1)
+    url: str = Field(..., min_length=1, pattern=SAFE_URL_PATTERN)
     handle: str = Field(..., min_length=1, max_length=80)
 
 

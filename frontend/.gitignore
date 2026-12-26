@@ -5,6 +5,7 @@
 /tmp
 /out-tsc
 /bazel-out
+/public/api-static
 
 # Node
 /node_modules
