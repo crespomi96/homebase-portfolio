@@ -18,3 +18,6 @@ Before asking the user to generate new keys/tokens or running commands that can 
    - Never print, log, or commit private keys (`~/.ssh/id_*`), service account JSONs, `.env`, `.firebaserc`, tokens, or literal Google/Firebase API keys (`AIza...`).
    - Even "public" Firebase Web SDK `apiKey` literals trigger GitHub/GCP secret scanning alerts and risk quota abuse if unrestricted. Always load Firebase client config at runtime via Firebase Hosting's built-in `/__/firebase/init.json` endpoint (or gitignored local config), never by hardcoding `firebase apps:sdkconfig` output into tracked source files.
    - Before every `git push` or security sign-off, run a secret-pattern scan against tracked/staged files (`AIza[0-9A-Za-z_-]{20,}`, `BEGIN (RSA|OPENSSH|EC|PRIVATE) KEY`, `private_key_id`, `ghp_`, `github_pat_`).
+4. **Consistent Main Sync & OPS Health Checks**:
+   - Before starting new work in any session, run `GIT_TERMINAL_PROMPT=0 git fetch origin` and check drift against `origin/main` so work never builds on stale commits.
+   - `homebase-ops` must consistently check `origin/main`, open PRs (`gh pr list`), and recent GitHub Actions runs (`gh run list`) and surface any failing CI, deploy, or Dependabot issues immediately.
