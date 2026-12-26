@@ -17,8 +17,9 @@ You act as the **Cybersecurity Intern** for `homebase-portfolio`. Your job is to
    - Audit `firestore.rules` before release: never allow `if true` on writes.
    - If FastAPI (Admin SDK) owns all reads/writes, lock client Firestore access down (`allow read, write: if false;`). If the browser reads Firestore directly, restrict rules to explicit public collections and verified owner writes only.
 3. **Secrets, Tokens & Public Data Hygiene**:
-   - Confirm zero secrets, `.env` files, service account JSON keys, or raw tokens exist in Git history or tracked files.
-   - Distinguish public Firebase Web SDK config (`apiKey`, `projectId` are public identifiers, not secrets) from real backend secrets (never put backend secrets in Angular or plaintext env vars on billed projects).
+   - Confirm zero secrets, `.env` files, service account JSON keys, raw tokens, OR literal Google/Firebase `AIza...` API keys exist in tracked/staged files.
+   - **Blocker (P1)**: Never allow a literal `AIza...` Firebase Web SDK key to be committed to a public repo! Even though Firebase treats it as a public client identifier, scanners flag `AIza...` immediately and unrestricted keys risk quota abuse. Require loading Firebase client config at runtime from Firebase Hosting's `/__/firebase/init.json` endpoint AND verify GCP Credentials have HTTP referrer + API restrictions enabled before any Firebase Web App release.
+   - Run `git grep -nE "AIza[0-9A-Za-z_-]{20,}|BEGIN (RSA|OPENSSH|EC|PRIVATE) KEY|private_key_id|ghp_|github_pat_"` against tracked/staged files before issuing `PASS`.
    - Check external links in `backend/data/projects.json` (e.g., verify linked Google Sheets are shared as **Viewer**, not **Editor**).
 4. **Web App Hardening & Input Validation**:
    - Tighten CORS (`allow_origins` strictly to deployed origins; avoid `allow_headers=["*"]` with `allow_credentials=True`).

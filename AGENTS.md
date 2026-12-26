@@ -14,5 +14,7 @@ Before asking the user to generate new keys/tokens or running commands that can 
    - Prefix non-interactive Git network commands with `GIT_TERMINAL_PROMPT=0` so missing credentials fail immediately instead of hanging.
 2. **Existing Resources & CLI Auth First**:
    - Always inspect existing local configs and authenticated CLIs (e.g., `~/.ssh/`, `firebase login:list`, `firebase projects:list`, `.firebaserc`) before proposing or creating new keys, tokens, or cloud projects.
-3. **Secrets Hygiene**:
-   - Never print, log, or commit private keys (`~/.ssh/id_*`), `.env`, `.firebaserc`, or tokens.
+3. **Secrets Hygiene (Zero Key Literals in Git)**:
+   - Never print, log, or commit private keys (`~/.ssh/id_*`), service account JSONs, `.env`, `.firebaserc`, tokens, or literal Google/Firebase API keys (`AIza...`).
+   - Even "public" Firebase Web SDK `apiKey` literals trigger GitHub/GCP secret scanning alerts and risk quota abuse if unrestricted. Always load Firebase client config at runtime via Firebase Hosting's built-in `/__/firebase/init.json` endpoint (or gitignored local config), never by hardcoding `firebase apps:sdkconfig` output into tracked source files.
+   - Before every `git push` or security sign-off, run a secret-pattern scan against tracked/staged files (`AIza[0-9A-Za-z_-]{20,}`, `BEGIN (RSA|OPENSSH|EC|PRIVATE) KEY`, `private_key_id`, `ghp_`, `github_pat_`).

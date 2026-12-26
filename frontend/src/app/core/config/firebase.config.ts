@@ -1,14 +1,49 @@
 import { FirebaseOptions } from 'firebase/app';
 
-// Public browser SDK config for mcrespoportfolio (not a secret; access is enforced by firestore.rules).
-// Set to null if Firestore is disabled to fall back cleanly to /api-static/tickets.json.
-export const FIREBASE_CONFIG: FirebaseOptions | null = {
-  apiKey: 'AIzaSyDWOEo_C52oWlvDrduAekcAMSe6uZKSebg',
-  authDomain: 'mcrespoportfolio.firebaseapp.com',
-  projectId: 'mcrespoportfolio',
-  storageBucket: 'mcrespoportfolio.firebasestorage.app',
-  messagingSenderId: '448897942217',
-  appId: '1:448897942217:web:68112a5921f709858dc318',
-};
-
 export const PRIMARY_OWNER_EMAIL = 'michaelcrespo16@gmail.com';
+export const FIREBASE_INIT_JSON_URL = '/__/firebase/init.json';
+
+interface GlobalWithFirebaseOverride {
+  __HOMEBASE_FIREBASE_CONFIG__?: FirebaseOptions | null;
+}
+
+function isValidFirebaseOptions(value: unknown): value is FirebaseOptions {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate['apiKey'] === 'string' &&
+    candidate['apiKey'].trim().length > 0 &&
+    typeof candidate['projectId'] === 'string' &&
+    candidate['projectId'].trim().length > 0
+  );
+}
+
+// Loads Firebase Web App config at runtime from Firebase Hosting (/__/firebase/init.json)
+// so no AIza... API key literal is ever committed to git.
+export async function loadFirebaseHostingConfig(): Promise<FirebaseOptions | null> {
+  const override = (globalThis as GlobalWithFirebaseOverride).__HOMEBASE_FIREBASE_CONFIG__;
+  if (override !== undefined) {
+    return isValidFirebaseOptions(override) ? override : null;
+  }
+
+  if (typeof fetch !== 'function') {
+    return null;
+  }
+
+  try {
+    const response = await fetch(FIREBASE_INIT_JSON_URL, { cache: 'no-store' });
+    if (!response.ok) {
+      return null;
+    }
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!contentType.toLowerCase().includes('json')) {
+      return null;
+    }
+    const payload: unknown = await response.json();
+    return isValidFirebaseOptions(payload) ? payload : null;
+  } catch {
+    return null;
+  }
+}

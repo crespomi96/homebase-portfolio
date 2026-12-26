@@ -2,7 +2,7 @@ import { InjectionToken } from '@angular/core';
 import type { FirebaseApp, FirebaseOptions } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
-import { FIREBASE_CONFIG } from '../config/firebase.config';
+import { loadFirebaseHostingConfig } from '../config/firebase.config';
 
 export interface FirebaseRuntime {
   app: FirebaseApp;
@@ -10,10 +10,15 @@ export interface FirebaseRuntime {
   db: Firestore;
 }
 
-export const FIREBASE_OPTIONS = new InjectionToken<FirebaseOptions | null>('FIREBASE_OPTIONS', {
-  providedIn: 'root',
-  factory: () => FIREBASE_CONFIG,
-});
+export type FirebaseConfigLoader = () => Promise<FirebaseOptions | null>;
+
+export const FIREBASE_CONFIG_LOADER = new InjectionToken<FirebaseConfigLoader>(
+  'FIREBASE_CONFIG_LOADER',
+  {
+    providedIn: 'root',
+    factory: () => loadFirebaseHostingConfig,
+  },
+);
 
 export type FirebaseRuntimeLoader = (config: FirebaseOptions) => Promise<FirebaseRuntime>;
 

@@ -1,13 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { FIREBASE_OPTIONS } from './core/services/firebase-runtime';
+import { FIREBASE_CONFIG_LOADER } from './core/services/firebase-runtime';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), { provide: FIREBASE_OPTIONS, useValue: null }],
+      providers: [
+        provideRouter([]),
+        { provide: FIREBASE_CONFIG_LOADER, useValue: async () => null },
+      ],
     }).compileComponents();
   });
 

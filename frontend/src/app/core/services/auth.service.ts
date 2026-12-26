@@ -1,8 +1,13 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import type { FirebaseOptions } from 'firebase/app';
 import type { User } from 'firebase/auth';
 import { PRIMARY_OWNER_EMAIL } from '../config/firebase.config';
 import { AuthUserSummary, UserProfile, UserRole } from '../models/auth.models';
-import { FIREBASE_OPTIONS, FIREBASE_RUNTIME_LOADER, FirebaseRuntime } from './firebase-runtime';
+import {
+  FIREBASE_CONFIG_LOADER,
+  FIREBASE_RUNTIME_LOADER,
+  FirebaseRuntime,
+} from './firebase-runtime';
 
 function normalizeEmail(email: string | null | undefined): string {
   return (email ?? '').trim().toLowerCase();
@@ -31,10 +36,11 @@ function mapAuthError(error: unknown): string {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly firebaseOptions = inject(FIREBASE_OPTIONS);
+  private readonly loadConfig = inject(FIREBASE_CONFIG_LOADER);
   private readonly loadRuntime = inject(FIREBASE_RUNTIME_LOADER);
 
-  private runtimePromise: Promise<FirebaseRuntime> | null = null;
+  private configPromise: Promise<FirebaseOptions | null> | null = null;
+  private runtimePromise: Promise<FirebaseRuntime | null> | null = null;
   private unsubscribeAuth: (() => void) | null = null;
   private initialized = false;
 
@@ -44,7 +50,7 @@ export class AuthService {
   readonly signingIn = signal(false);
   readonly authError = signal<string | null>(null);
 
-  readonly firebaseConfigured = computed(() => this.firebaseOptions !== null);
+  readonly firebaseConfigured = signal(false);
 
   readonly isOwner = computed(() => {
     const current = this.user();
@@ -72,12 +78,27 @@ export class AuthService {
     void this.ensureInitialized();
   }
 
-  async ensureRuntime(): Promise<FirebaseRuntime | null> {
-    if (!this.firebaseOptions) {
-      return null;
+  private async resolveOptions(): Promise<FirebaseOptions | null> {
+    if (!this.configPromise) {
+      this.configPromise = this.loadConfig().then(
+        (options) => {
+          this.firebaseConfigured.set(options !== null);
+          return options;
+        },
+        () => {
+          this.firebaseConfigured.set(false);
+          return null;
+        },
+      );
     }
+    return this.configPromise;
+  }
+
+  async ensureRuntime(): Promise<FirebaseRuntime | null> {
     if (!this.runtimePromise) {
-      this.runtimePromise = this.loadRuntime(this.firebaseOptions);
+      this.runtimePromise = this.resolveOptions().then((options) =>
+        options ? this.loadRuntime(options) : null,
+      );
     }
     return this.runtimePromise;
   }
@@ -88,12 +109,13 @@ export class AuthService {
     }
     this.initialized = true;
 
-    if (!this.firebaseOptions) {
-      this.authReady.set(true);
-      return;
-    }
-
     try {
+      const options = await this.resolveOptions();
+      if (!options) {
+        this.authReady.set(true);
+        return;
+      }
+
       const [runtime, authSdk] = await Promise.all([this.ensureRuntime(), import('firebase/auth')]);
       if (!runtime) {
         this.authReady.set(true);
@@ -120,13 +142,14 @@ export class AuthService {
 
   async signInWithGoogle(): Promise<void> {
     this.authError.set(null);
-    if (!this.firebaseOptions) {
-      this.authError.set('Google Sign-In is unavailable while Firebase is unconfigured.');
-      return;
-    }
-
     this.signingIn.set(true);
     try {
+      const options = await this.resolveOptions();
+      if (!options) {
+        this.authError.set('Google Sign-In is unavailable while Firebase is unconfigured.');
+        return;
+      }
+
       const [runtime, authSdk] = await Promise.all([this.ensureRuntime(), import('firebase/auth')]);
       if (!runtime) {
         this.authError.set('Google Sign-In is unavailable while Firebase is unconfigured.');

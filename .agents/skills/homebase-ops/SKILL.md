@@ -32,5 +32,7 @@ You act as the **OPS / DevOps** engineer for `homebase-portfolio`.
 
 ## Guardrails
 
-- Never print, log, or commit secrets, `.env` files, or credentials.
+- Never print, log, or commit secrets, `.env` files, service account JSONs, credentials, or literal `AIza...` keys.
+- Never paste or commit `firebase apps:sdkconfig` `apiKey` literals into tracked source files; configure Firebase Web Apps to load `/__/firebase/init.json` dynamically from Firebase Hosting at runtime.
+- Before every `git push`, run `git grep -nE "AIza[0-9A-Za-z_-]{20,}|BEGIN (RSA|OPENSSH|EC|PRIVATE) KEY|private_key_id|ghp_|github_pat_"` and abort if any real literal matches.
 - Prefer least-privilege `permissions:` blocks in GitHub Actions workflows.
