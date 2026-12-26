@@ -9,6 +9,10 @@ updates:
     directory: "/frontend"
     schedule:
       interval: "weekly"
+    ignore:
+      # @angular/build@22.3.x requires peer typescript >=6.0 <6.1; ignore TS 7+ until Angular adds support.
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
