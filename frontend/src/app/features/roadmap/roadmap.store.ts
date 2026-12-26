@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { STATIC_MODE } from '../../core/config/static-mode.token';
 import {
   ROADMAP_STAGES,
   ROADMAP_STAGE_META,
@@ -26,7 +27,8 @@ const STUDIO_STORAGE_KEY = 'homebase-roadmap-studio';
 /**
  * Signal store shared by the Kanban Board and grouped list view.
  * Holds the hydrated roadmap items and supports optimistic drag/delete updates
- * that roll back cleanly if the backend request fails.
+ * that roll back cleanly if the backend request fails (or run purely in-browser
+ * when STATIC_MODE is enabled on static Firebase Hosting builds).
  */
 @Injectable()
 export class RoadmapStore {
@@ -35,6 +37,7 @@ export class RoadmapStore {
   private readonly projectCatalog = signal<RoadmapProjectSummary[]>([]);
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
+  readonly isDemoMode = inject(STATIC_MODE);
   readonly items = signal<RoadmapItem[]>([]);
   readonly loading = signal(true);
   readonly syncing = signal(false);
@@ -166,6 +169,15 @@ export class RoadmapStore {
   toggleStudioMode(): void {
     const next = !this.studioMode();
     this.studioMode.set(next);
+    if (this.isDemoMode) {
+      this.showNotice(
+        next
+          ? 'Demo Mode: drag cards, add, or edit milestones. Changes stay in your browser and reset on reload.'
+          : 'View Only enabled: read-only roadmap view.',
+        'info',
+      );
+      return;
+    }
     try {
       localStorage.setItem(STUDIO_STORAGE_KEY, next ? '1' : '0');
     } catch {
@@ -177,6 +189,14 @@ export class RoadmapStore {
         : 'View Only enabled: read-only roadmap view.',
       'info',
     );
+  }
+
+  resetDemo(): void {
+    if (!this.isDemoMode) {
+      return;
+    }
+    this.loadBoard();
+    this.showNotice('Demo board reset to published milestones.', 'info');
   }
 
   selectProject(slug: string): void {
@@ -210,9 +230,19 @@ export class RoadmapStore {
     }
 
     this.items.set(updatedItems);
-    this.syncing.set(true);
-
     const stageChanged = moving.stage !== targetStage;
+
+    if (this.isDemoMode) {
+      if (stageChanged) {
+        this.showNotice(
+          `Moved "${moving.title}" to ${ROADMAP_STAGE_META[targetStage].label} (demo).`,
+          'info',
+        );
+      }
+      return;
+    }
+
+    this.syncing.set(true);
 
     this.api.moveItem(itemId, { stage: targetStage, position: targetPosition }).subscribe({
       next: (board) => {
@@ -235,6 +265,24 @@ export class RoadmapStore {
   }
 
   createItem(payload: RoadmapItemCreate, onDone?: () => void): void {
+    if (this.isDemoMode) {
+      const existing = this.items();
+      const stageCount = existing.filter((item) => item.stage === payload.stage).length;
+      const demoItem: RoadmapItem = {
+        ...payload,
+        id: `demo-${Date.now().toString(36)}`,
+        position: stageCount,
+        updated_at: new Date().toISOString(),
+      };
+      this.items.set(this.normalizeLocalPositions([...existing, demoItem]));
+      this.showNotice(
+        `Added "${demoItem.title}" to ${ROADMAP_STAGE_META[demoItem.stage].label} (demo).`,
+        'info',
+      );
+      onDone?.();
+      return;
+    }
+
     this.syncing.set(true);
     this.api.createItem(payload).subscribe({
       next: (created) => {
@@ -255,6 +303,34 @@ export class RoadmapStore {
 
   updateItem(itemId: string, payload: RoadmapItemUpdate, onDone?: () => void): void {
     const previousItems = this.items();
+
+    if (this.isDemoMode) {
+      const target = previousItems.find((item) => item.id === itemId);
+      if (!target) {
+        return;
+      }
+      const nextStage = payload.stage ?? target.stage;
+      const nextPosition =
+        nextStage !== target.stage
+          ? previousItems.filter((item) => item.stage === nextStage && item.id !== itemId).length
+          : target.position;
+      const updated: RoadmapItem = {
+        ...target,
+        ...payload,
+        stage: nextStage,
+        position: nextPosition,
+        updated_at: new Date().toISOString(),
+      };
+      this.items.set(
+        this.normalizeLocalPositions(
+          previousItems.map((item) => (item.id === itemId ? updated : item)),
+        ),
+      );
+      this.showNotice(`Saved changes to "${updated.title}" (demo).`, 'info');
+      onDone?.();
+      return;
+    }
+
     this.syncing.set(true);
 
     this.api.updateItem(itemId, payload).subscribe({
@@ -290,6 +366,13 @@ export class RoadmapStore {
       previousItems.filter((item) => item.id !== itemId),
     );
     this.items.set(remaining);
+
+    if (this.isDemoMode) {
+      this.showNotice(`Removed "${target.title}" (demo).`, 'info');
+      onDone?.();
+      return;
+    }
+
     this.syncing.set(true);
 
     this.api.deleteItem(itemId).subscribe({
@@ -396,6 +479,9 @@ export class RoadmapStore {
   }
 
   private readStoredStudioPreference(): boolean {
+    if (this.isDemoMode) {
+      return false;
+    }
     try {
       return localStorage.getItem(STUDIO_STORAGE_KEY) === '1';
     } catch {

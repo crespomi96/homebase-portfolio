@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { STATIC_MODE } from '../config/static-mode.token';
 import {
   RoadmapBoardResponse,
   RoadmapItem,
@@ -9,15 +10,16 @@ import {
   RoadmapItemUpdate,
 } from '../models/roadmap.models';
 
-// Relative /api/v1/roadmap paths work with proxy.conf.json in dev and reverse proxies in prod.
-// Filtering happens client-side via Signals for instant response.
+// Uses live FastAPI (/api/v1/roadmap) in local dev and a pre-exported snapshot on static hosting.
 @Injectable({ providedIn: 'root' })
 export class RoadmapApiService {
   private readonly http = inject(HttpClient);
+  private readonly staticMode = inject(STATIC_MODE);
   private readonly apiBase = '/api/v1/roadmap';
 
   getBoard(): Observable<RoadmapBoardResponse> {
-    return this.http.get<RoadmapBoardResponse>(this.apiBase);
+    const url = this.staticMode ? '/api-static/roadmap.json' : this.apiBase;
+    return this.http.get<RoadmapBoardResponse>(url);
   }
 
   createItem(payload: RoadmapItemCreate): Observable<RoadmapItem> {

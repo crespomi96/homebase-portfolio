@@ -1,20 +1,22 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { STATIC_MODE } from '../config/static-mode.token';
 import { Profile, ProjectListResponse } from '../models/portfolio.models';
 
-// Relative /api/v1 paths work with proxy.conf.json in dev and reverse proxies in prod.
-// Filtering happens client-side via Signals for instant response.
+// Uses live FastAPI (/api/v1) in local dev and pre-exported JSON (/api-static) on static hosting.
 @Injectable({ providedIn: 'root' })
 export class PortfolioApiService {
   private readonly http = inject(HttpClient);
-  private readonly apiBase = '/api/v1';
+  private readonly staticMode = inject(STATIC_MODE);
 
   getProjects(): Observable<ProjectListResponse> {
-    return this.http.get<ProjectListResponse>(`${this.apiBase}/projects`);
+    const url = this.staticMode ? '/api-static/projects.json' : '/api/v1/projects';
+    return this.http.get<ProjectListResponse>(url);
   }
 
   getProfile(): Observable<Profile> {
-    return this.http.get<Profile>(`${this.apiBase}/profile`);
+    const url = this.staticMode ? '/api-static/profile.json' : '/api/v1/profile';
+    return this.http.get<Profile>(url);
   }
 }

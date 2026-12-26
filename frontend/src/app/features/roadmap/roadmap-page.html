@@ -8,8 +8,13 @@
           Project Flow &amp; Milestones
         </h1>
         <p class="roadmap-lead">
-          Track progress across active projects. Switch between the Kanban board and grouped list
-          view, or turn on Edit Mode to drag cards and update milestones.
+          @if (store.isDemoMode) {
+            Track progress across active projects. Switch between the Kanban board and grouped list
+            view, or click Try Drag &amp; Drop to test the interactive workspace in your browser.
+          } @else {
+            Track progress across active projects. Switch between the Kanban board and grouped list
+            view, or turn on Edit Mode to drag cards and update milestones.
+          }
         </p>
       </div>
 
@@ -48,10 +53,26 @@
           (click)="store.toggleStudioMode()"
         >
           <span class="studio-dot" aria-hidden="true"></span>
-          <span>{{ store.studioMode() ? 'Edit Mode' : 'View Only' }}</span>
+          <span>
+            @if (store.isDemoMode) {
+              {{ store.studioMode() ? 'Demo Edit' : 'Try Drag & Drop' }}
+            } @else {
+              {{ store.studioMode() ? 'Edit Mode' : 'View Only' }}
+            }
+          </span>
         </button>
 
         @if (store.studioMode()) {
+          @if (store.isDemoMode) {
+            <button
+              id="reset-demo-btn"
+              type="button"
+              class="btn btn-secondary new-milestone-btn"
+              (click)="store.resetDemo()"
+            >
+              Reset Demo
+            </button>
+          }
           <button
             id="new-milestone-btn"
             type="button"
