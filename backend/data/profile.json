@@ -61,5 +61,39 @@
       "url": "mailto:michaelcrespo16@gmail.com",
       "handle": "michaelcrespo16@gmail.com"
     }
+  ],
+  "team_agents": [
+    {
+      "title": "Development",
+      "description": "Builds and tests features in the Angular app and FastAPI service."
+    },
+    {
+      "title": "Marketing",
+      "description": "Shapes portfolio copy and explains what each project delivers."
+    },
+    {
+      "title": "Mobile",
+      "description": "Checks responsive layouts, touch targets, and navigation on small screens."
+    },
+    {
+      "title": "Operations",
+      "description": "Maintains CI, deployment workflows, and release checks."
+    },
+    {
+      "title": "Project Management",
+      "description": "Turns requests into scoped tickets and tracks dependencies."
+    },
+    {
+      "title": "Security",
+      "description": "Reviews access controls, data handling, and dependency risk."
+    },
+    {
+      "title": "Device Sync",
+      "description": "Keeps local checkouts current while protecting unfinished work."
+    },
+    {
+      "title": "Technical Writing",
+      "description": "Maintains setup guides, handoffs, and project documentation."
+    }
   ]
 }

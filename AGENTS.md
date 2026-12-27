@@ -21,3 +21,8 @@ Before asking the user to generate new keys/tokens or running commands that can 
 4. **Consistent Main Sync & OPS Health Checks**:
    - Before starting new work in any session, run `GIT_TERMINAL_PROMPT=0 git fetch origin` and check drift against `origin/main` so work never builds on stale commits.
    - `homebase-ops` must consistently check `origin/main`, open PRs (`gh pr list`), and recent GitHub Actions runs (`gh run list`) and surface any failing CI, deploy, or Dependabot issues immediately.
+
+## Mobile navigation and lean work
+
+- Apply `mobile-web-single-top-nav` to mobile web primary navigation. Keep a single horizontal top bar with at least 44 px tap targets. Verify there is no horizontal page overflow.
+- Apply `low-usage-mode` on request. Work sequentially, read targeted files and batch checks. All mandatory verification still applies before opening a PR.

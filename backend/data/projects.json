@@ -67,5 +67,37 @@
     ],
     "featured": true,
     "thumbnail_url": null
+  },
+  {
+    "slug": "megan-gutierrez-portfolio",
+    "name": "Megan Gutierrez Portfolio",
+    "tagline": "A creative marketing portfolio built around real client work.",
+    "description": "A custom Angular portfolio for a Triangle social media specialist. Client spotlights, playable reels, and direct email contact bring the work together in one site. A $2,000–$3,200 custom-build budget provides a local planning comparison.",
+    "status": "live",
+    "category": "Client Portfolio",
+    "tech_stack": [
+      "Angular",
+      "TypeScript",
+      "Firebase Hosting"
+    ],
+    "highlights": [
+      "Responsive light and dark themes",
+      "Dedicated client pages with playable media",
+      "Direct email inquiries"
+    ],
+    "links": [
+      {
+        "label": "Visit the portfolio",
+        "url": "https://mvannessag.web.app",
+        "kind": "live"
+      },
+      {
+        "label": "View source",
+        "url": "https://github.com/crespomi96/megan-gutierrez-portfolio",
+        "kind": "source"
+      }
+    ],
+    "featured": false,
+    "thumbnail_url": null
   }
 ]
