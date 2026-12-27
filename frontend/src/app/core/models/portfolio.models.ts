@@ -45,7 +45,13 @@ export interface SocialLink {
   handle: string;
 }
 
+export interface TeamAgent {
+  title: string;
+  description: string;
+}
+
 export interface Profile {
+  team_agents?: TeamAgent[];
   name: string;
   headline: string;
   location: string;

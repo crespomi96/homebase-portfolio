@@ -89,6 +89,25 @@
       </div>
     </section>
 
+    @if (p.team_agents?.length) {
+      <section class="about-section" aria-labelledby="team-heading">
+        <h2 id="team-heading" class="section-heading">Meet the Team!</h2>
+        <p>
+          These eight AI-assisted roles give each task a clear owner and make handoffs easier to
+          review. I approve the work before it ships.
+        </p>
+        <div class="focus-grid">
+          @for (agent of p.team_agents; track agent.title) {
+            <article class="focus-card">
+              <h3>{{ agent.title }}</h3>
+              <p>{{ agent.description }}</p>
+            </article>
+          }
+        </div>
+        <a routerLink="/tickets" class="btn btn-secondary">Visit the Service Desk</a>
+      </section>
+    }
+
     <!-- Connect -->
     <section class="about-section reveal-on-scroll" aria-labelledby="connect-heading">
       <span class="eyebrow">Get In Touch</span>

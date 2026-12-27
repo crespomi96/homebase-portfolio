@@ -47,3 +47,7 @@ You act as the **Mobile & Responsive UI Specialist** for the `homebase-portfolio
    - **Mobile `390x844`**: confirm `document.documentElement.scrollWidth <= window.innerWidth`, tap targets are usable, drawers fit `100dvh` with sticky headers and safe-area padding, inputs use `16px` font size, card views appear below `768px`, and scrolling/zooming feels clean without accidental drags.
    - **Desktop `1280x800`**: confirm zero regressions in layout, `<table>` views, page chrome, and interactions.
 3. Confirm no em-dashes (`—`) appear in any added or updated UI copy.
+
+## Shared skills
+
+Follow `mobile-web-single-top-nav` for one horizontal top primary nav, 44 px tap targets, and no overflow or bottom navigation. When the owner activates `low-usage-mode`, batch checks and keep required mobile QA.
