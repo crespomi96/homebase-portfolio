@@ -61,5 +61,47 @@
       "url": "mailto:michaelcrespo16@gmail.com",
       "handle": "michaelcrespo16@gmail.com"
     }
+  ],
+  "team_agents": [
+    {
+      "id": "homebase-pm",
+      "title": "Project Manager",
+      "description": "Turns requests into scoped tickets with acceptance criteria, priorities, and clear handoffs."
+    },
+    {
+      "id": "homebase-marketer",
+      "title": "Digital Marketer",
+      "description": "Shapes page copy around the audience and checks that public claims match the work."
+    },
+    {
+      "id": "homebase-dev",
+      "title": "Developer",
+      "description": "Builds Angular features and FastAPI contracts, then verifies them with automated tests."
+    },
+    {
+      "id": "homebase-mobile",
+      "title": "Mobile Specialist",
+      "description": "Checks touch targets, responsive layouts, and mobile browser behavior."
+    },
+    {
+      "id": "homebase-security",
+      "title": "Security Reviewer",
+      "description": "Reviews authentication, permissions, data handling, and release safeguards."
+    },
+    {
+      "id": "homebase-ops",
+      "title": "Operations",
+      "description": "Monitors CI and deployments and prepares changes for release."
+    },
+    {
+      "id": "homebase-tech-writer",
+      "title": "Technical Writer",
+      "description": "Documents architecture, data flow, and the steps needed to maintain the project."
+    },
+    {
+      "id": "homebase-sync",
+      "title": "Device Sync",
+      "description": "Checks local work and remote changes when moving a development session between devices."
+    }
   ]
 }

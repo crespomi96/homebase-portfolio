@@ -23,6 +23,9 @@ const MOCK_PROFILE: Profile = {
     { title: 'Frontend', items: ['Angular', 'TypeScript', 'CSS'] },
     { title: 'Backend', items: ['Python', 'FastAPI'] },
   ],
+  team_agents: [
+    { id: 'homebase-dev', title: 'Developer', description: 'Builds and verifies features.' },
+  ],
   social_links: [
     { label: 'GitHub', url: 'https://github.com/crespomi96', handle: '@crespomi96' },
     { label: 'Email', url: 'mailto:michael@example.com', handle: 'michael@example.com' },
@@ -55,11 +58,16 @@ describe('AboutPage', () => {
     expect(host.textContent).toContain(MOCK_PROFILE.headline);
     expect(host.textContent).toContain(MOCK_PROFILE.about_paragraphs[0]);
 
-    const focusCards = host.querySelectorAll('.focus-card');
+    const focusCards = host.querySelectorAll('[aria-labelledby="focus-heading"] .focus-card');
     expect(focusCards.length).toBe(2);
     expect(focusCards[0].textContent).toContain('01');
     expect(focusCards[0].textContent).toContain('Modern Angular');
     expect(focusCards[1].textContent).toContain('02');
+
+    const team = host.querySelector('[aria-labelledby="team-heading"]');
+    expect(team?.textContent).toContain('Meet the Team!');
+    expect(team?.querySelector('h3')?.textContent).toBe('Developer');
+    expect(team?.querySelector('a')?.getAttribute('href')).toBe('/tickets');
 
     const skillPills = Array.from(host.querySelectorAll('.tech-pill')).map((el) =>
       el.textContent?.trim(),

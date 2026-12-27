@@ -161,6 +161,16 @@
   color: var(--text-secondary);
 }
 
+.team-intro {
+  max-width: 65ch;
+  margin: 0 0 1.5rem;
+  color: var(--text-secondary);
+}
+
+.team-cta {
+  margin-top: 1.5rem;
+}
+
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -45,6 +45,12 @@ export interface SocialLink {
   handle: string;
 }
 
+export interface TeamAgent {
+  id: string;
+  title: string;
+  description: string;
+}
+
 export interface Profile {
   name: string;
   headline: string;
@@ -55,6 +61,7 @@ export interface Profile {
   learning_focus: LearningFocus[];
   skill_groups: SkillGroup[];
   social_links: SocialLink[];
+  team_agents?: TeamAgent[];
 }
 
 export const STATUS_LABELS: Record<ProjectStatus, string> = {
