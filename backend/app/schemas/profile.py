@@ -25,6 +25,7 @@ class TeamAgent(BaseModel):
 
 
 class Profile(BaseModel):
+    team_agents: list[TeamAgent] = Field(default_factory=list)
     name: str = Field(..., min_length=1, max_length=80)
     headline: str = Field(..., min_length=1, max_length=200)
     location: str = Field(..., min_length=1, max_length=80)

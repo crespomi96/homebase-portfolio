@@ -52,6 +52,7 @@ export interface TeamAgent {
 }
 
 export interface Profile {
+  team_agents?: TeamAgent[];
   name: string;
   headline: string;
   location: string;
