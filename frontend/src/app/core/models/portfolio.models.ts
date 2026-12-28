@@ -62,7 +62,6 @@ export interface Profile {
   learning_focus: LearningFocus[];
   skill_groups: SkillGroup[];
   social_links: SocialLink[];
-  team_agents?: TeamAgent[];
 }
 
 export const STATUS_LABELS: Record<ProjectStatus, string> = {

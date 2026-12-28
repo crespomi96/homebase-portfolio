@@ -35,4 +35,3 @@ class Profile(BaseModel):
     learning_focus: list[LearningFocus] = Field(default_factory=list)
     skill_groups: list[SkillGroup] = Field(default_factory=list)
     social_links: list[SocialLink] = Field(default_factory=list)
-    team_agents: list[TeamAgent] = Field(default_factory=list)
