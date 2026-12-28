@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from app.schemas.project import SAFE_URL_PATTERN
+from app.schemas.project import SAFE_URL_PATTERN, SLUG_PATTERN
 
 
 class SkillGroup(BaseModel):
@@ -19,6 +19,7 @@ class SocialLink(BaseModel):
 
 
 class TeamAgent(BaseModel):
+    id: str = Field(..., pattern=SLUG_PATTERN)
     title: str = Field(..., min_length=1, max_length=80)
     description: str = Field(..., min_length=1)
 

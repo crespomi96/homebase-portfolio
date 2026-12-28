@@ -90,21 +90,22 @@
     </section>
 
     @if (p.team_agents?.length) {
-      <section class="about-section" aria-labelledby="team-heading">
-        <h2 id="team-heading" class="section-heading">Meet the Team!</h2>
-        <p>
-          These eight AI-assisted roles give each task a clear owner and make handoffs easier to
-          review. I approve the work before it ships.
+      <section class="about-section reveal-on-scroll" aria-labelledby="team-heading">
+        <h2 class="section-heading" id="team-heading">Meet the Team!</h2>
+        <p class="team-intro">
+          Homebase uses AI-assisted roles with defined responsibilities. Splitting planning, coding,
+          review, and release into separate tasks gives each handoff clear acceptance criteria and
+          lets a fresh reviewer catch issues before a change ships.
         </p>
         <div class="focus-grid">
-          @for (agent of p.team_agents; track agent.title) {
+          @for (agent of p.team_agents; track agent.id) {
             <article class="focus-card">
               <h3>{{ agent.title }}</h3>
               <p>{{ agent.description }}</p>
             </article>
           }
         </div>
-        <a routerLink="/tickets" class="btn btn-secondary">Visit the Service Desk</a>
+        <a class="btn btn-primary team-cta" routerLink="/tickets">Visit the Ticket Desk</a>
       </section>
     }
 

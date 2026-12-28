@@ -64,36 +64,44 @@
   ],
   "team_agents": [
     {
-      "title": "Development",
-      "description": "Builds and tests features in the Angular app and FastAPI service."
+      "id": "homebase-pm",
+      "title": "Project Manager",
+      "description": "Turns requests into scoped tickets with acceptance criteria, priorities, and clear handoffs."
     },
     {
-      "title": "Marketing",
-      "description": "Shapes portfolio copy and explains what each project delivers."
+      "id": "homebase-marketer",
+      "title": "Digital Marketer",
+      "description": "Shapes page copy around the audience and checks that public claims match the work."
     },
     {
-      "title": "Mobile",
-      "description": "Checks responsive layouts, touch targets, and navigation on small screens."
+      "id": "homebase-dev",
+      "title": "Developer",
+      "description": "Builds Angular features and FastAPI contracts, then verifies them with automated tests."
     },
     {
+      "id": "homebase-mobile",
+      "title": "Mobile Specialist",
+      "description": "Checks touch targets, responsive layouts, and mobile browser behavior."
+    },
+    {
+      "id": "homebase-security",
+      "title": "Security Reviewer",
+      "description": "Reviews authentication, permissions, data handling, and release safeguards."
+    },
+    {
+      "id": "homebase-ops",
       "title": "Operations",
-      "description": "Maintains CI, deployment workflows, and release checks."
+      "description": "Monitors CI and deployments and prepares changes for release."
     },
     {
-      "title": "Project Management",
-      "description": "Turns requests into scoped tickets and tracks dependencies."
+      "id": "homebase-tech-writer",
+      "title": "Technical Writer",
+      "description": "Documents architecture, data flow, and the steps needed to maintain the project."
     },
     {
-      "title": "Security",
-      "description": "Reviews access controls, data handling, and dependency risk."
-    },
-    {
+      "id": "homebase-sync",
       "title": "Device Sync",
-      "description": "Keeps local checkouts current while protecting unfinished work."
-    },
-    {
-      "title": "Technical Writing",
-      "description": "Maintains setup guides, handoffs, and project documentation."
+      "description": "Checks local work and remote changes when moving a development session between devices."
     }
   ]
 }

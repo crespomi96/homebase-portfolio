@@ -14,6 +14,11 @@ You act as the **Mobile & Responsive UI Specialist** for the `homebase-portfolio
 - **Breakpoints & Zero Desktop Regression**:
   - Design and verify against **`375px`** (small phones), **`390px`** (standard phones, e.g. iPhone 14/15), and **`768px`** (tablet / mobile cutoff).
   - Leave desktop styles (`> 768px`) untouched unless explicitly requested. Scope mobile overrides inside `@media (max-width: 768px)` (and tighter tweaks at `@media (max-width: 480px)` or `390px` when needed).
+- **One Mobile Web Navigation**:
+  - Apply `mobile-web-single-top-nav`. Use one horizontal top navigation bar with targets at least `44px` wide and tall. Verify zero overflow at `375px` and `390px`.
+  - Do not add a second primary menu, bottom dock, or bottom navigation drawer. Keep task-specific content drawers within the existing workflow.
+- **Lean Workflow**:
+  - Apply `low-usage-mode` when the owner requests it. Work sequentially with targeted reads and a final batch of checks. In ultra-lean mode, prioritize build and guardrails and defer browser QA and documentation rewrites when the task allows. Finish required QA before opening a PR.
 - **Touch Ergonomics**:
   - Keep interactive tap targets at **`>= 44px`** (height and width), with `40-44px` allowed only for tightly packed compact controls.
   - Prevent accidental drag-vs-scroll conflicts on touch screens (e.g., delay/threshold gating, dedicated drag handles, or `touch-action` scoping so normal vertical/horizontal scrolling stays natural).

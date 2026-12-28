@@ -46,6 +46,7 @@ export interface SocialLink {
 }
 
 export interface TeamAgent {
+  id: string;
   title: string;
   description: string;
 }

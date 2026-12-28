@@ -22,7 +22,7 @@ Before asking the user to generate new keys/tokens or running commands that can 
    - Before starting new work in any session, run `GIT_TERMINAL_PROMPT=0 git fetch origin` and check drift against `origin/main` so work never builds on stale commits.
    - `homebase-ops` must consistently check `origin/main`, open PRs (`gh pr list`), and recent GitHub Actions runs (`gh run list`) and surface any failing CI, deploy, or Dependabot issues immediately.
 
-## Mobile navigation and lean work
+## Mobile Navigation and Usage Modes
 
-- Apply `mobile-web-single-top-nav` to mobile web primary navigation. Keep a single horizontal top bar with at least 44 px tap targets. Verify there is no horizontal page overflow.
-- Apply `low-usage-mode` on request. Work sequentially, read targeted files and batch checks. All mandatory verification still applies before opening a PR.
+- Apply `mobile-web-single-top-nav` when building or reviewing mobile primary navigation. Keep one horizontal top navigation bar with at least `44px` targets and zero overflow at `375px` and `390px`. Do not add a second primary menu, bottom dock, or bottom navigation drawer.
+- Apply `low-usage-mode` when the owner requests lean or ultra-lean mode. Work sequentially, use focused reads, and batch verification. In ultra-lean mode, prioritize build and guardrails and defer browser QA and documentation rewrites when the task allows. Complete required release checks before opening a PR.
